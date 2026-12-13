@@ -1,0 +1,274 @@
+<import src="../../utils/sticky-header.wxml" />
+<wxs module="header" src="../../utils/sticky-header.wxs" />
+<wxs module="g" src="../../utils/gesture.wxs" />
+<template name="inviteBtns">
+  <view wx:if="{{isInviter}}" class="row-between emoji-btns">
+    <view class="ghost-btn flex-btn {{busy ? 'is-busy' : ''}}" hover-class="tap-down" data-game="{{game}}" data-op="cancel" bindtap="onGameOp">取消邀请</view>
+    <view class="primary-btn flex-btn" hover-class="tap-down" data-game="{{game}}" data-op="refresh" bindtap="onGameOp">🔄 刷新状态</view>
+  </view>
+  <view wx:else class="row-between emoji-btns">
+    <view class="ghost-btn flex-btn {{busy ? 'is-busy' : ''}}" hover-class="tap-down" data-game="{{game}}" data-op="reject" bindtap="onGameOp">婉拒</view>
+    <view class="primary-btn flex-btn {{busy ? 'is-busy' : ''}}" hover-class="tap-down" data-game="{{game}}" data-op="accept" bindtap="onGameOp">✅ 接受并进入</view>
+  </view>
+</template>
+<template name="penaltyBox">
+  <view wx:if="{{!penaltyType && iLost}}" class="tod-block">
+    <view class="tod-tip-banner">{{loseTip}}</view>
+    <view class="choice-grid">
+      <view class="choice-card tone-butter {{penaltyBusy ? 'is-busy' : ''}}" hover-class="card-down" data-game="{{game}}" data-kind="coins" bindtap="onPenalty"><text class="choice-ic">🪙</text><text class="choice-title">给对方 5 爱心币</text><text class="choice-sub">{{penaltyBusy ? '发放中…' : '立即送给 ' + taName}}</text></view>
+      <view class="choice-card tone-peach" hover-class="card-down" data-game="{{game}}" data-kind="dare" bindtap="onPenalty"><text class="choice-ic">⚡</text><text class="choice-title">随机抽大冒险</text><text class="choice-sub">题库随机抽 1 题完成</text></view>
+    </view>
+    <view class="ghost-btn full-btn" hover-class="tap-down" data-game="{{game}}" data-op="{{nextOp}}" bindtap="onGameOp">{{nextLabel}}</view>
+  </view>
+  <view wx:elif="{{!penaltyType && !iLost}}" class="card tod-result-card">
+    <view class="tod-res-badge">{{winBadge}}</view><text class="tod-res-text">{{waitText}}</text>
+    <view class="row-between tod-res-btns">
+      <view class="ghost-btn flex-btn" hover-class="tap-down" data-game="{{game}}" data-op="refresh" bindtap="onGameOp">🔄 刷新状态</view>
+      <view class="primary-btn flex-btn" hover-class="tap-down" data-game="{{game}}" data-op="{{nextOp}}" bindtap="onGameOp">{{winNextLabel}}</view>
+    </view>
+  </view>
+  <view wx:elif="{{penaltyType === 'coins'}}" class="card tod-result-card">
+    <view class="tod-res-badge">🪙 惩罚已兑现</view>
+    <text class="tod-res-text">{{iLost ? '已向 ' + taName + ' 发放 5 爱心币' : taName + ' 已向你发放 5 爱心币'}}</text>
+    <view class="primary-btn full-btn" hover-class="tap-down" data-game="{{game}}" data-op="{{nextOp}}" bindtap="onGameOp">{{coinsNextLabel}}</view>
+  </view>
+  <view wx:else class="card tod-result-card">
+    <view class="tod-res-badge">{{dareDone ? '🎉 大冒险已完成' : '⚡ 随机大冒险挑战'}}</view><text class="tod-res-text">{{dareText}}</text>
+    <view class="row-between tod-res-btns">
+      <view wx:if="{{iLost && !dareDone}}" class="primary-btn flex-btn" hover-class="tap-down" data-game="{{game}}" data-op="dareDone" bindtap="onGameOp">已完成</view>
+      <view class="{{!iLost || dareDone ? 'primary-btn' : 'ghost-btn'}} flex-btn" hover-class="tap-down" data-game="{{game}}" data-op="{{nextOp}}" bindtap="onGameOp">{{dareNextLabel}}</view>
+    </view>
+  </view>
+</template>
+<view class="page-wrap sticky-panel games-page {{themeClass}} {{overlayPhase === 'open' ? 'bg-recede' : ''}}" style="{{bgOrigin}}">
+  <include src="../../utils/wallpaper.wxml" />
+  <view class="stage {{motion}}" geometry="{{geometry}}" change:geometry="{{header.resize}}" done="{{refreshDone}}" change:done="{{header.done}}">
+  <scroll-view class="reader" scroll-y enhanced bounces="{{false}}" show-scrollbar="{{false}}" data-disabled="{{!!activeGame}}" bindscroll="{{header.scroll}}"
+  bindtouchstart="{{header.start}}" bindtouchmove="{{header.move}}" bindtouchend="{{header.end}}" bindtouchcancel="{{header.cancel}}">
+  <view class="paper" style="min-height:calc(100vh + {{geometry.range}}px)">
+  <template is="sticky-cover" data="{{geometry: geometry, banner: '/images/plush/games-cover.jpg', caption: '和 TA 一起玩点甜甜的小游戏'}}" />
+    <view class="feature-row">
+      <image class="feature-icon felt-icon" src="/images/felt/controller.png" mode="aspectFit" />
+      <view class="feature-copy">
+        <view class="feature-title">双人游乐场</view>
+        <view class="feature-sub">共 {{games.length}} 款玩法</view>
+      </view>
+      <view class="search-pill">
+        <view class="search-ic" aria-hidden="true"></view>
+        <input class="search-input" value="{{searchText}}" placeholder="搜索游戏" placeholder-class="search-ph" bindinput="onSearchInput" confirm-type="search" />
+        <view wx:if="{{searchText}}" class="search-clear" aria-role="button" aria-label="清空搜索" hover-class="tap-down" bindtap="clearSearch">×</view>
+      </view>
+    </view>
+    <view class="content">
+      <view class="cat-dock-wrap liquid-rail" rect="{{catRect}}" change:rect="{{g.sRect}}" selected="{{catIdx}}" change:selected="{{g.sSync}}">
+        <view class="cat-dock-inner">
+          <view wx:for="{{cats}}" wx:key="*this" class="cat-dock-item" data-index="{{index}}" data-mode="cat" aria-label="{{item}}" aria-role="button" aria-selected="{{catIdx === index}}"
+            bindtouchstart="{{g.sStart}}" bindtouchmove="{{g.sMove}}" bindtouchend="{{g.sEnd}}" bindtouchcancel="{{g.sCancel}}" bindtap="{{g.sTap}}">
+            <text class="cat-dock-label">{{item}}</text>
+          </view>
+          <view class="cat-slider" style="width:{{100 / cats.length}}%;transform:translate3d({{catIdx * 100}}%,0,0)" aria-hidden="true">
+            <view class="cat-lens liquid-lens"><view class="liquid-light" /><view class="cat-zoom">
+              <view class="cat-reflection" style="width:{{cats.length * 100}}%;transform:translate3d({{-catIdx * 100 / cats.length}}%,0,0)">
+                <view wx:for="{{cats}}" wx:key="*this" class="cat-dock-item"><text class="cat-dock-label {{catPopIdx === index ? 'pop' : ''}}">{{item}}</text></view>
+              </view>
+            </view></view>
+          </view>
+        </view>
+      </view>
+      <view class="game-list">
+        <view wx:for="{{filteredGames}}" wx:key="id" id="game-card-{{item.id}}" class="game-tile card row {{activeGame && activeGame.id === item.id && overlayPhase !== 'closing' ? 'is-source' : ''}}" style="animation-delay:{{index * 55}}ms" data-id="{{item.id}}" hover-class="tile-down" hover-stay-time="70" bindtap="openGame">
+          <view class="tile-icon-box {{item.tone}}"><text class="tile-icon">{{item.icon}}</text></view>
+          <view class="tile-copy"><text class="tile-title">{{item.title}}</text><text class="muted">{{item.sub}}</text></view>
+          <view wx:if="{{item.id === 'bomb' && bombTileBadge}}" class="tile-status-badge">{{bombTileBadge}}</view>
+          <view wx:elif="{{item.id === 'emoji' && emojiTileBadge}}" class="tile-status-badge">{{emojiTileBadge}}</view>
+          <view wx:else class="card-action">开始</view>
+        </view>
+      </view>
+      <view wx:if="{{!filteredGames.length}}" class="card empty-tip empty-row"><image mode="aspectFit" class="empty-cat" src="/images/felt/search.png" /><view class="empty-copy"><view class="empty-title">没有找到匹配的小游戏</view><view class="pill-btn" hover-class="tap-down" bindtap="showAllGames">查看全部</view></view></view>
+    </view>
+  </view>
+  </scroll-view>
+  <template is="sticky-chrome" data="{{geometry: geometry, banner: '/images/plush/games-cover.jpg', pageTitle: pageTitle}}" />
+  <include src="../../utils/pull.wxml" />
+  </view>
+</view>
+<root-portal wx:if="{{activeGame}}">
+  <view class="hero-portal {{themeClass}} {{overlayPhase === 'closing' ? 'is-closing' : ''}}">
+    <view class="hero-scrim {{overlayPhase === 'open' ? 'on' : ''}}" catchtouchmove="noop"></view>
+    <view class="hero-sheet page-wrap {{themeClass}} {{overlayPhase}}" style="{{heroStyle}}">
+      <view class="hero-cover {{activeGame.tone}}"><view class="cover-icon-box"><text class="cover-icon">{{activeGame.icon}}</text></view><text class="cover-title">{{activeGame.title}}</text></view>
+      <view class="hero-nav" style="padding-top:{{statusBarHeight + 8}}px">
+        <view class="nav-circle" aria-role="button" aria-label="返回游乐场" hover-class="tap-down" bindtap="closeGame">‹</view>
+        <text class="hero-nav-title">{{activeGame.title}}</text>
+        <view class="nav-circle nav-reset" aria-role="button" aria-label="重开一局" hover-class="tap-down" bindtap="resetCurrentGame">↻</view>
+      </view>
+      <view class="hero-body"><view class="hero-inner">
+        <view class="hero-banner {{activeGame.tone}}">
+          <view class="tile-icon-box hero-ic"><text class="tile-icon">{{activeGame.icon}}</text></view>
+          <view class="hero-banner-text"><text class="hero-banner-title">{{activeGame.title}}</text><text class="hero-banner-sub">{{activeGame.sub}}</text></view>
+        </view>
+        <view wx:if="{{stageReady}}" class="stage-fade">
+          <view wx:if="{{activeGame.id === 'truth'}}" class="game-stage">
+            <view class="tod-steps">
+              <view class="tod-step {{todStage === 'dice' ? 'on' : 'done'}}">1 掷骰比大小</view><text class="tod-arrow">›</text>
+              <view class="tod-step {{todStage === 'choose' ? 'on' : todStage === 'wheel' ? 'done' : ''}}">2 输家选模式</view><text class="tod-arrow">›</text>
+              <view class="tod-step {{todStage === 'wheel' ? 'on' : ''}}">3 转盘抽任务</view>
+            </view>
+            <view wx:if="{{todStage === 'dice'}}" class="tod-block">
+              <view class="duel-row">
+                <view class="card duel-card mine {{todRollingMe ? 'is-rolling' : ''}}" hover-class="{{todMeVal && !todTie ? '' : 'card-down'}}" bindtap="onRollMe">
+                  <text class="duel-name">{{meName}}（我）</text><text class="duel-die {{todRollingMe ? 'spin' : todMeVal ? 'pop' : ''}}">{{todMeFace}}</text><text class="duel-score">{{todMeVal ? todMeVal + ' 点' : '点击掷骰'}}</text>
+                </view>
+                <view class="duel-vs">VS</view>
+                <view class="card duel-card locked">
+                  <text class="duel-name">{{taName}}</text><text class="duel-die {{todBothRolled ? 'pop' : 'masked'}}">{{todTaFace}}</text><text class="duel-score {{todBothRolled ? '' : 'muted-chip'}}">{{todBothRolled ? todTaVal + ' 点' : todTaRolled ? '已投掷 · 待揭晓' : '等待 TA 投掷'}}</text>
+                </view>
+              </view>
+              <view wx:if="{{todTie}}" class="tod-tip-banner tie">平局（{{todMeVal}} vs {{todTaVal}}）！重新投掷决胜负～</view>
+              <view wx:elif="{{todMeVal && !todBothRolled}}" class="tod-tip-banner">你已掷出 {{todMeVal}} 点，等 {{taName}} 掷完自动揭晓大小…</view>
+              <view wx:elif="{{todTaRolled}}" class="tod-tip-banner">{{taName}} 已完成投掷（点数保密 🔒），快掷你的骰子揭晓！</view>
+              <view wx:else class="tod-tip-banner">只能投掷并查看自己的点数，双方掷完后同步揭晓</view>
+              <view wx:if="{{!todMeVal || todTie}}" class="primary-btn full-btn {{todRollingMe ? 'is-busy' : ''}}" hover-class="tap-down" bindtap="onRollMe">{{todRollingMe ? '骰子翻滚中…' : todTie ? '🎲 平局重掷我的骰子' : '🎲 投掷我的骰子'}}</view>
+              <view wx:else class="row-between emoji-btns"><view class="ghost-btn flex-btn" hover-class="tap-down" bindtap="resetTodRound">重新开局</view><view class="primary-btn flex-btn" hover-class="tap-down" bindtap="refreshTodStatus">🔄 刷新 TA 状态</view></view>
+            </view>
+            <view wx:if="{{todStage === 'choose'}}" class="tod-block">
+              <view class="card duel-summary">
+                <view class="row-between">
+                  <view class="summary-scores"><text class="summary-chip {{todIsMyTurn ? 'loser' : 'winner'}}">{{meName}} {{todMeFace}} {{todMeVal}}点</text><text class="muted">vs</text><text class="summary-chip {{!todIsMyTurn ? 'loser' : 'winner'}}">{{taName}} {{todTaFace}} {{todTaVal}}点</text></view>
+                  <text class="muted" bindtap="resetTodRound">重开 ›</text>
+                </view>
+                <view class="loser-banner">🎯 本轮点数较小：<text class="loser-name">{{todLoserName}}</text>，{{todIsMyTurn ? '请你选择真心话或大冒险！' : '等待 TA 选择真心话或大冒险…'}}</view>
+              </view>
+              <view wx:if="{{todIsMyTurn}}" class="tod-block">
+                <view class="row-between"><text class="muted">每次随机从题库抽取 6 题进入转盘</text><view class="pill-btn add-q" bindtap="toggleCustomTruth">＋ 加题</view></view>
+                <view wx:if="{{showCustomTruth}}" class="card custom-box">
+                  <view class="seg-bar mini-seg"><view class="seg-item {{truthMode === 'truth' ? 'on' : ''}}" data-mode="truth" bindtap="setCustomTruthMode">真心话</view><view class="seg-item {{truthMode === 'dare' ? 'on' : ''}}" data-mode="dare" bindtap="setCustomTruthMode">大冒险</view></view>
+                  <input class="field-input" value="{{customTruthInput}}" placeholder="输入自定义题目" data-path="customTruthInput" bindinput="onField" />
+                  <view class="row-between custom-acts"><text class="muted">已自定义 {{customTruths.length}} 题</text><view class="primary-btn sm-btn" bindtap="saveCustomTruth">保存题目</view></view>
+                </view>
+                <view class="choice-grid">
+                  <view class="choice-card tone-rose" hover-class="card-down" data-mode="truth" bindtap="chooseTodMode"><text class="choice-ic">💌</text><text class="choice-title">真心话</text><text class="choice-sub">说一句心里话</text></view>
+                  <view class="choice-card tone-peach" hover-class="card-down" data-mode="dare" bindtap="chooseTodMode"><text class="choice-ic">⚡</text><text class="choice-title">大冒险</text><text class="choice-sub">现场执行挑战</text></view>
+                </view>
+              </view>
+              <view wx:else class="action-stack"><view class="primary-btn full-btn" hover-class="tap-down" bindtap="refreshTodStatus">🔄 刷新 TA 的选择</view></view>
+            </view>
+            <view wx:if="{{todStage === 'wheel'}}" class="tod-block">
+              <view class="row-between wheel-bar">
+                <view class="wheel-tag">{{todLoserName}} · {{truthMode === 'truth' ? '真心话' : '大冒险'}}转盘</view>
+                <view wx:if="{{todIsMyTurn}}" class="row wheel-bar-acts"><text class="muted" bindtap="backToTodChoose">重选模式</text><text class="pill-btn sm-pill {{todSpinning ? 'is-busy' : ''}}" bindtap="refreshTodWheel">换一批</text></view>
+              </view>
+              <view class="tod-wheel-stage">
+                <view class="tw-halo {{todSpinning ? 'is-spinning' : ''}}"></view>
+                <view class="tw-pointer-wrap {{todSpinning ? 'is-ticking' : ''}}"><view class="tw-pointer"></view></view>
+                <view class="tw-rim {{todSpinning ? 'is-spinning' : ''}}">
+                  <view wx:for="{{todBulbs}}" wx:key="index" class="tw-bulb {{index % 2 === 0 ? 'b-even' : 'b-odd'}}" style="transform:rotate({{item}}deg) translateY(-258rpx)"></view>
+                  <view class="tw-wheel" style="background:{{todWheelBg}};transform:rotate({{todWheelDeg}}deg);transition:{{todWheelTransition}}">
+                    <view wx:for="{{todSlices}}" wx:key="id" class="tw-divider" style="transform:rotate({{item.startDeg}}deg)"></view>
+                    <view wx:for="{{todSlices}}" wx:key="id" class="tw-slice {{todWinIdx === index ? 'is-win' : ''}}" style="transform:rotate({{item.midDeg}}deg)"><text class="tw-slice-txt">{{item.shortTitle}}</text></view>
+                  </view>
+                  <view class="tw-hub {{todSpinning ? 'is-spinning' : ''}} {{!todIsMyTurn ? 'disabled' : ''}}" hover-class="{{todIsMyTurn ? 'tap-down' : ''}}" bindtap="spinTodWheel">
+                    <view class="tw-hub-ring"></view><text class="tw-hub-main">{{todSpinning ? '抽取中' : todIsMyTurn ? 'GO' : 'WAIT'}}</text><text class="tw-hub-sub">{{todSpinning ? '祈祷中' : todIsMyTurn ? '点我转' : '等 TA 转'}}</text>
+                  </view>
+                </view>
+              </view>
+              <view wx:if="{{todResult}}" class="card tod-result-card">
+                <view class="tod-res-badge">🎉 抽中任务 · 请 {{todLoserName}} 执行</view><text class="tod-res-text">{{todResult}}</text>
+                <view class="row-between tod-res-btns"><view wx:if="{{todIsMyTurn}}" class="ghost-btn flex-btn" hover-class="tap-down" bindtap="spinTodWheel">再转一次</view><view class="primary-btn flex-btn" hover-class="tap-down" bindtap="resetTodRound">下一轮掷骰</view></view>
+                <view class="pill-btn wallet-link" hover-class="tap-down" bindtap="goWallet">🪙 没完成？去小金库兑现奖惩 ›</view>
+              </view>
+              <view wx:elif="{{todIsMyTurn}}" class="action-stack"><view class="primary-btn full-btn {{todSpinning ? 'is-busy' : ''}}" hover-class="tap-down" bindtap="spinTodWheel">{{todSpinning ? '幸运转盘转动中…' : '立即转动转盘'}}</view></view>
+              <view wx:else class="action-stack"><view class="primary-btn full-btn" hover-class="tap-down" bindtap="refreshTodStatus">🔄 等待 {{todLoserName}} 转动转盘…</view></view>
+            </view>
+          </view>
+          <view wx:if="{{activeGame.id === 'bomb'}}" class="game-stage">
+            <view wx:if="{{bombStatus === 'idle'}}" class="tod-block">
+              <view class="level-row"><view wx:for="{{[50,100,200]}}" wx:key="*this" class="flt {{bombMaxInit === item ? 'on' : ''}}" data-max="{{item}}" bindtap="setBombPreset">1~{{item}}</view></view>
+              <view class="card bomb-board calm"><view class="bomb-orb calm"><text class="bomb-emoji">💣</text></view><view class="bomb-range-num">1 <text class="bomb-tilde">~</text> {{bombMaxInit}}</view><text class="bomb-msg">向 {{taName}} 发起游玩邀请，对方接受后双方轮流输入数字</text></view>
+              <view class="primary-btn full-btn {{bombBusy ? 'is-busy' : ''}}" hover-class="tap-down" data-game="bomb" data-op="invite" bindtap="onGameOp">{{bombBusy ? '发送邀请中…' : '💌 向 ' + taName + ' 发起邀请'}}</view>
+            </view>
+            <view wx:elif="{{bombStatus === 'inviting'}}" class="tod-block">
+              <view class="card bomb-board warm">
+                <view class="bomb-orb warm"><text class="bomb-emoji">{{bombIsInviter ? '💌' : '💣'}}</text></view>
+                <view class="bomb-range-num">1 <text class="bomb-tilde">~</text> {{bombMaxInit}}</view>
+                <text class="bomb-msg">{{bombMsg}}</text><text class="muted">{{bombIsInviter ? '对方可在游乐场或「动态」里点击接受' : '接受后由 ' + taName + ' 先手，双方轮流猜数字'}}</text>
+              </view>
+              <template is="inviteBtns" data="{{game:'bomb', isInviter:bombIsInviter, busy:bombBusy}}" />
+            </view>
+            <view wx:else class="tod-block">
+              <view wx:if="{{bombStatus === 'playing'}}" class="bomb-turn-bar {{bombIsMyTurn ? 'mine' : 'waiting'}}"><text>{{bombIsMyTurn ? '🎯 轮到你输入数字了！' : '⏳ 等待 ' + taName + ' 输入数字…'}}</text></view>
+              <view class="card bomb-board {{bombState}}">
+                <view class="bomb-orb {{bombState}}"><text class="bomb-emoji">{{bombHit ? '💥' : '💣'}}</text></view>
+                <view class="bomb-range-num">{{bombMin}} <text class="bomb-tilde">~</text> {{bombMax}}</view>
+                <view class="range-track"><view class="range-fill {{bombState}}" style="left:{{bombRangeLeft}}%;width:{{bombRangeWidth}}%"></view></view>
+                <text class="bomb-msg {{bombHit ? 'hit' : ''}}">{{bombMsg}}</text>
+                <view wx:if="{{!bombHit}}" class="bomb-input-bar {{bombIsMyTurn ? '' : 'locked'}}"><text class="bomb-input-val {{bombInput ? '' : 'empty'}}">{{bombIsMyTurn ? (bombInput || '输入数字') : ('等待 ' + taName + ' 输入…')}}</text></view>
+                <view wx:if="{{bombHistory.length}}" class="bomb-hist"><text wx:for="{{bombHistory}}" wx:key="index" class="hist-chip {{item.hit ? 'hit' : ''}}">{{item.byName}} {{item.num}}</text></view>
+              </view>
+              <view wx:if="{{!bombHit}}" class="tod-block">
+                <view class="keypad {{bombIsMyTurn ? '' : 'disabled'}}">
+                  <view wx:for="{{['1','2','3','4','5','6','7','8','9','del','0','ok']}}" wx:key="*this" class="key-btn {{item === 'ok' ? 'key-ok' : item === 'del' ? 'key-del' : ''}}" data-key="{{item}}" hover-class="{{bombIsMyTurn ? 'tap-down' : ''}}" bindtap="{{item === 'ok' ? 'submitBombGuess' : 'onBombKey'}}">{{item === 'del' ? '⌫' : item === 'ok' ? '猜!' : item}}</view>
+                </view>
+                <view wx:if="{{!bombIsMyTurn}}" class="ghost-btn full-btn" hover-class="tap-down" data-game="bomb" data-op="refresh" bindtap="onGameOp">🔄 刷新 {{taName}} 的输入</view>
+              </view>
+              <view wx:else class="bomb-penalty-wrap">
+                <template is="penaltyBox" data="{{game:'bomb', penaltyType:bombPenaltyType, iLost:bombILost, penaltyBusy:bombPenaltyBusy, dareText:bombDareText, dareDone:bombDareDone, taName, loseTip:'💥 你踩雷了！请选择一项惩罚兑现', winBadge:'🎉 本局你赢啦', waitText:'等待 ' + taName + ' 选择踩雷惩罚…', nextOp:'reset', nextLabel:'再来一局', winNextLabel:'再来一局', coinsNextLabel:'再来一局', dareNextLabel:'再来一局'}}" />
+              </view>
+            </view>
+          </view>
+          <view wx:if="{{activeGame.id === 'emoji'}}" class="game-stage">
+            <view wx:if="{{emojiStatus === 'idle'}}" class="tod-block">
+              <view class="card emoji-board"><view class="emoji-cat-tag">双人联机猜谜</view><view class="emoji-stage"><text class="emoji-char">🧩</text><text class="emoji-char">💬</text><text class="emoji-char">✨</text></view><text class="bomb-msg">{{emojiMsg}}</text></view>
+              <view class="primary-btn full-btn {{emojiBusy ? 'is-busy' : ''}}" hover-class="tap-down" data-game="emoji" data-op="invite" bindtap="onGameOp">{{emojiBusy ? '发送邀请中…' : '💌 向 ' + taName + ' 发起邀请'}}</view>
+            </view>
+            <view wx:elif="{{emojiStatus === 'inviting'}}" class="tod-block">
+              <view class="card emoji-board"><view class="emoji-cat-tag">{{emojiIsInviter ? '等待对方应战' : '收到联机邀请'}}</view><view class="emoji-stage"><text class="emoji-char">{{emojiIsInviter ? '💌' : '🧩'}}</text></view><text class="bomb-msg">{{emojiMsg}}</text><text class="muted">{{emojiIsInviter ? '对方可在游乐场或「动态」里点击接受' : '接受后由 ' + taName + ' 先猜，双方轮流答题'}}</text></view>
+              <template is="inviteBtns" data="{{game:'emoji', isInviter:emojiIsInviter, busy:emojiBusy}}" />
+            </view>
+            <view wx:else class="tod-block">
+              <view class="row-between streak-bar"><view class="streak-pill">🎯 {{meName}} {{emojiMeScore}} : {{emojiTaScore}} {{taName}}</view><view class="streak-pill best">🔥 连对 {{emojiStreak}} · 🏆 {{emojiBest}}</view></view>
+              <view class="bomb-turn-bar {{emojiIsMyTurn ? 'mine' : 'waiting'}}"><text>{{emojiIsMyTurn ? '🎯 本题轮到你猜！' : '⏳ 本题轮到 ' + taName + ' 猜，实时观战中…'}}</text></view>
+              <view class="card emoji-board">
+                <view class="emoji-cat-tag">{{emojiItem.cat}}</view>
+                <view class="emoji-stage"><text wx:for="{{emojiChars}}" wx:key="k" class="emoji-char" style="animation-delay:{{index * 90}}ms">{{item.ch}}</text></view>
+                <view wx:if="{{emojiShowHint}}" class="emoji-hint-box">💡 提示：{{emojiItem.hint}}</view>
+                <view wx:if="{{emojiRevealed}}" class="emoji-ans-box"><text class="muted">谜底揭晓</text><text class="emoji-ans-text">{{emojiItem.answer}}</text></view>
+              </view>
+              <view wx:if="{{!emojiMissed}}">
+                <view wx:if="{{emojiIsMyTurn && !emojiRevealed}}" class="row-between emoji-btns">
+                  <view class="ghost-btn flex-btn {{emojiBusy ? 'is-busy' : ''}}" hover-class="tap-down" data-game="emoji" data-op="hint" bindtap="onGameOp">{{emojiShowHint ? '已显示提示' : '💡 看提示'}}</view>
+                  <view class="primary-btn flex-btn {{emojiBusy ? 'is-busy' : ''}}" hover-class="tap-down" data-game="emoji" data-op="reveal" bindtap="onGameOp">揭晓答案</view>
+                </view>
+                <view wx:elif="{{emojiIsMyTurn && emojiRevealed}}" class="row-between emoji-btns">
+                  <view class="ghost-btn flex-btn {{emojiBusy ? 'is-busy' : ''}}" hover-class="tap-down" data-game="emoji" data-op="judge" data-ok="0" bindtap="onGameOp">😅 没猜到</view>
+                  <view class="primary-btn flex-btn {{emojiBusy ? 'is-busy' : ''}}" hover-class="tap-down" data-game="emoji" data-op="judge" data-ok="1" bindtap="onGameOp">🎉 猜对了！</view>
+                </view>
+                <view wx:else class="action-stack"><view class="ghost-btn full-btn" hover-class="tap-down" data-game="emoji" data-op="refresh" bindtap="onGameOp">🔄 刷新 {{taName}} 的答题状态</view></view>
+              </view>
+              <view wx:else class="bomb-penalty-wrap">
+                <template is="penaltyBox" data="{{game:'emoji', penaltyType:emojiPenaltyType, iLost:emojiILost, penaltyBusy:emojiPenaltyBusy, dareText:emojiDareText, dareDone:emojiDareDone, taName, loseTip:'😅 没猜中！请选择一项惩罚兑现', winBadge:'😅 ' + taName + ' 没猜中', waitText:'等待 ' + taName + ' 选择惩罚…', nextOp:'next', nextLabel:'下一题（换 ' + taName + ' 猜）', winNextLabel:'下一题（换我猜）', coinsNextLabel:'下一题（换' + (emojiILost ? taName : '我') + '猜）', dareNextLabel:'下一题'}}" />
+              </view>
+            </view>
+          </view>
+          <view wx:if="{{activeGame.id === 'dice'}}" class="game-stage">
+            <view class="level-row"><view wx:for="{{diceScenes}}" wx:key="id" class="flt {{diceSceneIdx === index ? 'on' : ''}}" data-idx="{{index}}" bindtap="selectDiceScene">{{item.label}}</view></view>
+            <view class="card dice-board">
+              <view class="dice-cube {{diceRolling ? 'rolling' : diceResult ? 'landed' : ''}}">🎲</view>
+              <view class="dice-result-text {{diceResult ? 'final' : ''}}">{{dicePreview}}</view>
+              <view class="dice-tags">
+                <text wx:for="{{diceScenes[diceSceneIdx].options}}" wx:key="*this" class="dice-tag {{diceResult === item ? 'hit' : ''}}">{{item}}</text>
+                <text wx:for="{{diceCustomOpts}}" wx:key="*this" class="dice-tag custom {{diceResult === item ? 'hit' : ''}}" data-idx="{{index}}" bindtap="removeDiceOption">{{item}} ×</text>
+              </view>
+            </view>
+            <view class="card dice-add-row"><input class="dice-add-input" value="{{diceCustomInput}}" placeholder="追加自定义选项（点标签可删）" data-path="diceCustomInput" bindinput="onField" /><view class="pill-btn sm-btn" hover-class="tap-down" bindtap="addDiceOption">添加</view></view>
+            <view class="action-stack">
+              <view class="primary-btn full-btn {{diceRolling ? 'is-busy' : ''}}" hover-class="tap-down" bindtap="rollDice">{{diceRolling ? '骰子翻滚中...' : '🎲 摇一摇做决定'}}</view>
+              <view wx:if="{{diceResult}}" class="pill-btn wallet-link" hover-class="tap-down" bindtap="goWallet">🪙 配合结果去小金库加/扣爱心币 ›</view>
+            </view>
+          </view>
+        </view>
+      </view></view>
+      <include src="../../utils/particles.wxml" />
+    </view>
+  </view>
+</root-portal>

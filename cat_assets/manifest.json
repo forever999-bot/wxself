@@ -1,0 +1,208 @@
+{
+  "backgrounds": [
+    {
+      "file": "backgrounds/cat_bg_01.jpg",
+      "width": 685,
+      "height": 1024,
+      "bytes": 148815,
+      "license": "by",
+      "source": "https://live.staticflickr.com/2516/3706138143_93b14980ba_b.jpg"
+    },
+    {
+      "file": "backgrounds/cat_bg_02.jpg",
+      "width": 768,
+      "height": 1024,
+      "bytes": 386238,
+      "license": "by",
+      "source": "https://live.staticflickr.com/4148/5091787974_2498a2ea36_b.jpg"
+    },
+    {
+      "file": "backgrounds/cat_bg_03.jpg",
+      "width": 768,
+      "height": 1024,
+      "bytes": 165133,
+      "license": "by-nc-nd",
+      "source": "https://live.staticflickr.com/3264/2555676324_7c6c27afb4_b.jpg"
+    },
+    {
+      "file": "backgrounds/cat_bg_04.jpg",
+      "width": 478,
+      "height": 600,
+      "bytes": 43238,
+      "license": "TheCatAPI",
+      "source": "https://cdn2.thecatapi.com/images/bnb.jpg"
+    },
+    {
+      "file": "backgrounds/cat_bg_05.jpg",
+      "width": 1200,
+      "height": 1600,
+      "bytes": 235809,
+      "license": "TheCatAPI",
+      "source": "https://cdn2.thecatapi.com/images/d0m.jpg"
+    },
+    {
+      "file": "backgrounds/cat_bg_06.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 1478913,
+      "license": "TheCatAPI",
+      "source": "https://cdn2.thecatapi.com/images/d2t.png"
+    }
+  ],
+  "cats": [
+    {
+      "file": "cats/cat_photo_01.jpg",
+      "width": 640,
+      "height": 480,
+      "bytes": 69085,
+      "license": "TheCatAPI",
+      "source": "https://cdn2.thecatapi.com/images/boa.jpg"
+    },
+    {
+      "file": "cats/cat_photo_02.jpg",
+      "width": 612,
+      "height": 612,
+      "bytes": 149995,
+      "license": "TheCatAPI",
+      "source": "https://cdn2.thecatapi.com/images/9tb.jpg"
+    },
+    {
+      "file": "cats/cat_photo_03.jpg",
+      "width": 620,
+      "height": 421,
+      "bytes": 35731,
+      "license": "TheCatAPI",
+      "source": "https://cdn2.thecatapi.com/images/chg.jpg"
+    },
+    {
+      "file": "cats/cat_photo_04.jpg",
+      "width": 720,
+      "height": 479,
+      "bytes": 63212,
+      "license": "TheCatAPI",
+      "source": "https://cdn2.thecatapi.com/images/7t0.jpg"
+    },
+    {
+      "file": "cats/cat_photo_05.jpg",
+      "width": 1024,
+      "height": 681,
+      "bytes": 133029,
+      "license": "TheCatAPI",
+      "source": "https://cdn2.thecatapi.com/images/cj7.jpg"
+    },
+    {
+      "file": "cats/cat_photo_06.jpg",
+      "width": 612,
+      "height": 612,
+      "bytes": 82714,
+      "license": "TheCatAPI",
+      "source": "https://cdn2.thecatapi.com/images/aru.jpg"
+    },
+    {
+      "file": "cats/cat_photo_07.jpg",
+      "width": 1250,
+      "height": 650,
+      "bytes": 92595,
+      "license": "TheCatAPI",
+      "source": "https://cdn2.thecatapi.com/images/4lXnnfxac.jpg"
+    },
+    {
+      "file": "cats/cat_photo_08.jpg",
+      "width": 1024,
+      "height": 768,
+      "bytes": 122827,
+      "license": "TheCatAPI",
+      "source": "https://cdn2.thecatapi.com/images/ck5.jpg"
+    },
+    {
+      "file": "cats/cat_photo_09.jpg",
+      "width": 3144,
+      "height": 2448,
+      "bytes": 2061682,
+      "license": "TheCatAPI",
+      "source": "https://cdn2.thecatapi.com/images/jyjEWK7xp.jpg"
+    },
+    {
+      "file": "cats/cat_photo_10.jpg",
+      "width": 640,
+      "height": 493,
+      "bytes": 100453,
+      "license": "TheCatAPI",
+      "source": "https://cdn2.thecatapi.com/images/5hp.jpg"
+    }
+  ],
+  "icons": [
+    {
+      "file": "icons/cat_face_color.svg",
+      "bytes": 1218,
+      "license": "Open Source (Iconify)",
+      "source": "https://api.iconify.design/fluent-emoji-flat/cat-face.svg"
+    },
+    {
+      "file": "icons/cat_grin_color.svg",
+      "bytes": 1218,
+      "license": "Open Source (Iconify)",
+      "source": "https://api.iconify.design/fluent-emoji-flat/grinning-cat.svg"
+    },
+    {
+      "file": "icons/cat_heart_eyes_color.svg",
+      "bytes": 1490,
+      "license": "Open Source (Iconify)",
+      "source": "https://api.iconify.design/fluent-emoji-flat/smiling-cat-with-heart-eyes.svg"
+    },
+    {
+      "file": "icons/cat_black_color.svg",
+      "bytes": 1302,
+      "license": "Open Source (Iconify)",
+      "source": "https://api.iconify.design/fluent-emoji-flat/black-cat.svg"
+    },
+    {
+      "file": "icons/cat_body_color.svg",
+      "bytes": 1987,
+      "license": "Open Source (Iconify)",
+      "source": "https://api.iconify.design/fluent-emoji-flat/cat.svg"
+    },
+    {
+      "file": "icons/paw_prints_color.svg",
+      "bytes": 1265,
+      "license": "Open Source (Iconify)",
+      "source": "https://api.iconify.design/fluent-emoji-flat/paw-prints.svg"
+    },
+    {
+      "file": "icons/fish_color.svg",
+      "bytes": 923,
+      "license": "Open Source (Iconify)",
+      "source": "https://api.iconify.design/fluent-emoji-flat/fish.svg"
+    },
+    {
+      "file": "icons/yarn_color.svg",
+      "bytes": 2273,
+      "license": "Open Source (Iconify)",
+      "source": "https://api.iconify.design/fluent-emoji-flat/yarn.svg"
+    },
+    {
+      "file": "icons/icon_fish_line.svg",
+      "bytes": 585,
+      "license": "Open Source (Iconify)",
+      "source": "https://api.iconify.design/lucide/fish.svg"
+    },
+    {
+      "file": "icons/icon_cat_line.svg",
+      "bytes": 459,
+      "license": "Open Source (Iconify)",
+      "source": "https://api.iconify.design/lucide/cat.svg"
+    },
+    {
+      "file": "icons/icon_paw_line.svg",
+      "bytes": 390,
+      "license": "Open Source (Iconify)",
+      "source": "https://api.iconify.design/lucide/paw-print.svg"
+    },
+    {
+      "file": "icons/icon_heart_line.svg",
+      "bytes": 351,
+      "license": "Open Source (Iconify)",
+      "source": "https://api.iconify.design/lucide/heart.svg"
+    }
+  ]
+}

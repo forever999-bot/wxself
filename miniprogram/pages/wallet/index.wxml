@@ -1,0 +1,142 @@
+<wxs module="header" src="../../utils/sticky-header.wxs" />
+<import src="../../utils/sticky-header.wxml" />
+<view class="page-wrap sticky-panel wall-wallet {{themeClass}} {{closing ? 'closing' : ''}}">
+  <include src="../../utils/wallpaper.wxml" />
+  <view class="stage {{motion}}" geometry="{{geometry}}" change:geometry="{{header.resize}}" done="{{refreshDone}}" change:done="{{header.done}}">
+  <scroll-view class="reader" scroll-y enhanced bounces="{{false}}" show-scrollbar="{{false}}" data-disabled="{{detailGoods || showCouponsModal || showBillsModal || showScoreModal || showAddGoodsModal || showBlindConfigModal || showWheelModal || closing}}" bindscroll="{{header.scroll}}" bindtouchstart="{{header.start}}" bindtouchmove="{{header.move}}" bindtouchend="{{header.end}}" bindtouchcancel="{{header.cancel}}">
+  <view class="paper" style="min-height:calc(100vh + {{geometry.range}}px)">
+  <template is="sticky-cover" data="{{waiting: !home, geometry: geometry, banner: '/images/plush/wallet-cover.jpg', caption: '给彼此攒一点小惊喜'}}" />
+  <view wx:if="{{home}}" class="feature-row coupon-entry" hover-class="tap-down" aria-role="button" bindtap="openCouponsModal">
+    <image class="feature-icon felt-icon" src="/images/felt/purse.png" mode="aspectFit" />
+    <view class="feature-copy">
+      <view class="feature-title">我的卡券</view>
+      <view class="feature-sub">{{pendingVerifyCoupons.length ? pendingVerifyCoupons.length + ' 张待核销 · ' : ''}}{{availableCouponsCount}} 张可用</view>
+    </view>
+    <view class="feature-action">查看</view>
+  </view>
+  <view class="content">
+    <include src="../panel-state.wxml" />
+    <block wx:if="{{home}}">
+    <view class="card card-hero coin-card">
+      <image wx:if="{{walletBgImg}}" class="wallet-bg" src="{{walletBgImg}}" mode="aspectFill" />
+      <view class="coin-inner">
+        <view class="row-between"><text class="section-title">爱心币余额</text><text hover-class="tap-down" hover-stay-time="85" class="pill-btn bills-link" aria-role="button" bindtap="openBillsModal">账单</text></view>
+        <view class="coin-main">
+          <image class="cat-wallet moving-cat" src="/images/plush/lucky.gif" mode="aspectFit" />
+          <image class="cat-wallet still-cat" src="{{catWalletImg}}" mode="aspectFit" />
+          <view class="coin-nums">
+            <view wx:for="{{balances}}" wx:key="key" class="coin-col">
+              <text class="muted">{{item.label}}</text>
+              <view class="coin-val {{item.value >= 10000000 ? 'xlong' : item.value >= 10000 ? 'long' : ''}}" aria-label="{{item.value}}">
+                <view wx:for="{{[item.value]}}" wx:key="*this" wx:for-item="b" class="reel {{item.frames.length > 1 ? 'rolling' : ''}}" style="--distance:{{(1 - item.frames.length) * 100}}%;--steps:{{item.frames.length - 1 || 1}}">
+                  <view wx:for="{{item.frames}}" wx:key="*this" wx:for-item="a">{{a}}</view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="score-row">
+        <view hover-class="tap-down" hover-stay-time="85" class="score-btn add" aria-role="button" data-sign="1" bindtap="openScoreModal">♡ 给 TA 加分</view>
+        <view hover-class="tap-down" hover-stay-time="85" class="score-btn sub {{!taCoins ? 'disabled' : ''}}" aria-role="button" aria-disabled="{{!taCoins}}" data-sign="-1" bindtap="openScoreModal">− 给 TA 扣分</view>
+      </view>
+    </view>
+    <view class="card blind-card">
+      <view class="row-between subtab-bar"><text class="section-title">心意商城</text><view hover-class="tap-down" hover-stay-time="85" class="pill-btn" bindtap="openAddGoodsModal">＋ 上架</view></view>
+      <view class="row-between" hover-class="tap-down" hover-stay-time="85" bindtap="openWheelModal">
+        <view class="row">
+          <view class="blind-icon wheel-mini-wrap"><view class="wheel-mini-disc"></view><view class="wheel-mini-dot"></view></view>
+          <view><view class="blind-title">心意转盘</view><view class="muted">{{blindBox.price}} 爱心币 / 次 · 今日剩 {{blindBox.remain}} 次</view></view>
+        </view>
+        <view hover-class="tap-down" hover-stay-time="85" class="pill-btn {{!wheelPool.length || blindBox.remain <= 0 || myCoins < blindBox.price ? 'disabled' : ''}}" catchtap="openWheelModal">{{!wheelPool.length ? '暂无奖品' : blindBox.remain <= 0 ? '今日已抽完' : myCoins < blindBox.price ? '余额不足' : '去抽奖'}}</view>
+      </view>
+      <view class="row-between blind-foot" bindtap="openWheelModal"><text class="muted">{{wheelPool.length ? '转动转盘，试试今天的手气' : '上架有库存的券就能抽奖'}}</text><text hover-class="tap-down" hover-stay-time="85" class="muted" catchtap="openBlindConfig" aria-role="button">设置转盘 ›</text></view>
+      <view class="row filter-bar"><view class="row filters">
+        <text hover-class="tap-down" hover-stay-time="85" class="flt {{filter === 'all' ? 'on' : ''}}" data-filter="all" bindtap="switchFilter">全部</text>
+        <text hover-class="tap-down" hover-stay-time="85" class="flt {{filter === 'ta' ? 'on' : ''}}" data-filter="ta" bindtap="switchFilter">TA 上架</text>
+        <text hover-class="tap-down" hover-stay-time="85" class="flt {{filter === 'me' ? 'on' : ''}}" data-filter="me" bindtap="switchFilter">我上架</text>
+      </view></view>
+    </view>
+    <view wx:if="{{home && !goodsList.length}}" class="card empty-tip empty-row"><image mode="aspectFit" class="empty-cat" src="/images/felt/basket.png" /><view class="empty-copy"><view class="empty-title">{{filter === 'ta' ? 'TA 暂时还没上架心意券' : '第一份心意，想送什么？'}}</view>
+      <view wx:if="{{filter === 'ta'}}" hover-class="tap-down" hover-stay-time="85" class="pill-btn" data-filter="all" bindtap="switchFilter">查看全部</view>
+      <view wx:else hover-class="tap-down" hover-stay-time="85" class="primary-btn" bindtap="openAddGoodsModal">上架心意券</view>
+    </view></view>
+    <view wx:for="{{goodsList}}" wx:key="id" hover-class="card-down" hover-stay-time="85" class="card goods-card {{leavingId === item.id ? 'leaving' : ''}} row-between" data-id="{{item.id}}" bindtap="openGoodsDetail" catchlongpress="onLongPressGoods">
+      <image class="goods-img" src="{{item.iconUrl}}" mode="aspectFill" />
+      <view class="goods-mid">
+        <view class="goods-title">{{item.title}}</view>
+        <view class="muted goods-desc">{{item.desc}}</view>
+        <view class="muted">{{item.ownerLabel}} · {{item.stockText}}</view>
+        <view class="goods-price">{{item.price}} <text class="muted">爱心币</text></view>
+      </view>
+      <view hover-class="tap-down" hover-stay-time="85" class="primary-btn redeem {{item.outOfStock || (!item.isMine && !item.canAfford) ? 'disabled' : ''}} {{busy ? 'is-busy' : ''}}" data-id="{{item.id}}" data-mode="{{item.isMine ? 'gift' : 'buy'}}" catchtap="onActionGoods">{{busyAction === item.id ? '处理中…' : item.outOfStock ? '已兑完' : (item.isMine ? '赠送' : item.canAfford ? '兑换' : '余额不足')}}</view>
+    </view>
+    </block>
+  </view>
+  <include src="../../utils/particles.wxml" />
+  </view>
+  </scroll-view>
+  <template is="sticky-chrome" data="{{geometry: geometry, banner: '/images/plush/wallet-cover.jpg', pageTitle: pageTitle}}" />
+  <include src="../../utils/pull.wxml" />
+  </view>
+</view>
+<bottom-sheet locked="{{busy}}" theme="{{themeClass}}" wx:if="{{detailGoods}}" title="心意详情" closing="{{closing}}" bind:close="closeAllModals">
+  <image class="detail-hero" src="{{detailGoods.iconUrl}}" mode="aspectFit" />
+  <view class="row-between detail-head" style="margin-top:18rpx"><view><view class="detail-name">{{detailGoods.title}}</view><view class="muted">{{detailGoods.ownerLabel}}</view></view><view class="detail-price">{{detailGoods.price}} <text class="muted">爱心币</text></view></view>
+  <view class="detail-block"><view class="detail-k">这份心意</view><view class="muted">{{detailGoods.desc || '一份用心准备的小惊喜'}}</view></view>
+  <view class="detail-row row-between"><text class="muted">库存</text><text>{{detailGoods.stockText}}</text></view>
+  <view class="detail-row row-between"><text class="muted">使用方式</text><text>{{detailGoods.usedRule || '每次使用 1 张，需要 TA 确认'}}</text></view>
+  <view class="detail-actions">
+    <view wx:if="{{detailGoods.isMine}}" hover-class="tap-down" hover-stay-time="85" class="ghost-btn flex-1" bindtap="openEditFromDetail">编辑</view>
+    <view hover-class="tap-down" hover-stay-time="85" class="primary-btn flex-1 {{detailGoods.outOfStock || (!detailGoods.isMine && !detailGoods.canAfford) ? 'disabled' : ''}} {{busy ? 'is-busy' : ''}}" data-id="{{detailGoods.id}}" data-mode="{{detailGoods.isMine ? 'gift' : 'buy'}}" bindtap="onActionGoods">{{busyAction === detailGoods.id ? '处理中…' : detailGoods.outOfStock ? '已兑完' : (detailGoods.isMine ? '赠送 1 张' : detailGoods.canAfford ? '兑换 1 张' : '余额不足')}}</view>
+  </view>
+</bottom-sheet>
+<bottom-sheet locked="{{busy}}" theme="{{themeClass}}" wx:if="{{showCouponsModal}}" title="我的卡券" closing="{{closing}}" bind:close="closeAllModals">
+  <view wx:if="{{pendingVerifyCoupons.length}}" class="coupon-group">
+    <view class="coupon-group-title">待我核销（TA 想用）</view>
+    <view wx:for="{{pendingVerifyCoupons}}" wx:key="id" class="coupon-row row-between">
+      <view class="row" style="flex:1;margin-right:12rpx"><image class="coupon-thumb" src="{{item.iconUrl}}" mode="aspectFill" /><view><view class="bold">{{item.title}}</view><view class="muted">{{item.useNote ? '留言：' + item.useNote : (item.requestedAt || item.createdAt)}}</view></view></view>
+      <view hover-class="tap-down" hover-stay-time="85" class="primary-btn mini-btn {{busy ? 'is-busy' : ''}}" data-id="{{item.id}}" data-op="verify" bindtap="onCouponOp">{{busyAction === item.id ? '核销中…' : '确认核销'}}</view>
+    </view>
+  </view>
+  <view wx:if="{{pendingVerifyCoupons.length}}" class="coupon-group-title">我的卡券</view>
+  <view wx:if="{{!myCoupons.length && !pendingVerifyCoupons.length}}" class="empty-tip"><image class="empty-cat" src="/images/felt/ticket.png" mode="aspectFit" />卡包还是空的<view><view hover-class="tap-down" hover-stay-time="85" class="primary-btn" bindtap="closeAllModals">去逛心意商城</view></view></view>
+  <view wx:for="{{myCoupons}}" wx:key="id" class="coupon-row row-between {{item.status === 'used' ? 'coupon-used' : ''}}">
+    <view class="row" style="flex:1;margin-right:12rpx"><image class="coupon-thumb" src="{{item.iconUrl}}" mode="aspectFill" /><view><view class="bold">{{item.title}}</view><view class="muted">{{item.status === 'used' ? ('已核销 · ' + (item.usedAt || item.createdAt)) : (item.status === 'pending' ? (item.useNote ? '待确认 · ' + item.useNote : '待 TA 确认') : item.createdAt)}}</view></view></view>
+    <view wx:if="{{item.status === 'available'}}" hover-class="tap-down" hover-stay-time="85" class="primary-btn mini-btn {{busy ? 'is-busy' : ''}}" data-id="{{item.id}}" data-op="use" bindtap="onCouponOp">{{busyAction === item.id ? '申请中…' : '使用'}}</view>
+    <view wx:elif="{{item.status === 'pending'}}" hover-class="tap-down" hover-stay-time="85" class="ghost-btn mini-btn {{busy ? 'is-busy' : ''}}" data-id="{{item.id}}" data-op="cancel" bindtap="onCouponOp">{{busyAction === item.id ? '撤回中…' : '撤回'}}</view>
+    <text wx:else class="muted">已核销</text>
+  </view>
+</bottom-sheet>
+<bottom-sheet locked="{{busy}}" theme="{{themeClass}}" wx:if="{{showBillsModal}}" title="爱心币账单" closing="{{closing}}" bind:close="closeAllModals">
+  <view wx:if="{{!bills.length}}" class="empty-tip"><image class="empty-cat" src="/images/felt/ledger.png" mode="aspectFit" />还没有收支，给 TA 加一次分吧<view><view hover-class="tap-down" hover-stay-time="85" class="pill-btn" bindtap="closeAllModals">返回小金库</view></view></view>
+  <view wx:for="{{bills}}" wx:key="id" class="bill-row row-between"><view><view class="bold">[{{item.who}}] {{item.reason}}</view><view class="muted">{{item.time}}</view></view><text class="{{item.delta > 0 ? 'plus' : 'minus'}}">{{item.deltaText}}</text></view>
+</bottom-sheet>
+<bottom-sheet locked="{{busy}}" theme="{{themeClass}}" wx:if="{{showScoreModal}}" title="{{scoreForm.sign > 0 ? '给 TA 加分' : '给 TA 扣分'}}" closing="{{closing}}" bind:close="closeAllModals">
+  <view class="field"><text class="field-label">爱心币数量</text><input maxlength="8" disabled="{{busy}}" class="field-input" type="number" value="{{scoreForm.amount}}" data-path="scoreForm.amount" bindinput="onField" /></view>
+  <view class="field"><text class="field-label">理由（选填）</text><input disabled="{{busy}}" class="field-input" value="{{scoreForm.reason}}" data-path="scoreForm.reason" bindinput="onField" confirm-type="done" bindconfirm="submitScore" placeholder="例如：主动洗碗 / 惹小猫生气啦" /></view>
+  <view class="score-hint {{scoreValid ? '' : 'warning'}}">{{scoreHint}}</view>
+  <view hover-class="{{busy || !scoreValid ? 'none' : 'tap-down'}}" hover-stay-time="85" class="primary-btn full-btn score-submit {{busy ? 'is-busy' : !scoreValid ? 'disabled' : ''}}" aria-role="button" aria-disabled="{{busy || !scoreValid}}" bindtap="submitScore">{{busy ? '提交中…' : scoreForm.sign > 0 ? '确认加分' : '确认扣分'}}</view>
+</bottom-sheet>
+<bottom-sheet locked="{{busy}}" theme="{{themeClass}}" wx:if="{{showAddGoodsModal}}" title="{{editingGoodsId ? '修改心意券' : '上架心意券'}}" closing="{{closing}}" bind:close="closeAllModals">
+  <view class="field"><text class="field-label">心意名称</text><input disabled="{{busy}}" class="field-input" value="{{goodsForm.title}}" data-path="goodsForm.title" maxlength="32" bindinput="onField" placeholder="例如：专属按摩券 / 奶茶自由券" /></view>
+  <view class="field"><text class="field-label">描述</text><input disabled="{{busy}}" class="field-input" value="{{goodsForm.desc}}" data-path="goodsForm.desc" bindinput="onField" placeholder="写一句甜蜜说明" /></view>
+  <view class="row gap-16">
+    <view class="field flex-1"><text class="field-label">所需爱心币</text><input disabled="{{busy}}" class="field-input" type="number" value="{{goodsForm.price}}" data-path="goodsForm.price" bindinput="onField" /></view>
+    <view class="field flex-1"><text class="field-label">库存（留空不限）</text><input disabled="{{busy}}" class="field-input" type="number" value="{{goodsForm.stock}}" data-path="goodsForm.stock" bindinput="onField" /></view>
+  </view>
+  <view class="field"><text class="field-label">图标</text><view class="row gap-12">
+    <view wx:for="{{iconOptions}}" wx:key="key" hover-class="tap-down" hover-stay-time="85" aria-role="button" aria-selected="{{goodsForm.icon === item.key}}" class="pill-btn row icon-opt {{goodsForm.icon === item.key ? 'opt-on' : ''}}" data-icon="{{item.key}}" bindtap="pickGoodsIcon"><image class="icon-opt-img" src="{{item.url}}" mode="aspectFill" />{{item.label}}</view>
+  </view></view>
+  <view wx:if="{{editingGoodsId}}" class="edit-actions">
+    <view hover-class="tap-down" hover-stay-time="85" class="danger-btn {{busy ? 'is-busy' : ''}}" bindtap="deleteEditGoods">{{busyAction === 'delete' ? '下架中…' : '下架删除'}}</view>
+    <view hover-class="tap-down" hover-stay-time="85" class="primary-btn flex-1 {{busy ? 'is-busy' : ''}}" bindtap="submitGoods">{{busyAction === 'goods' ? '保存中…' : '保存修改'}}</view>
+  </view>
+  <view wx:else hover-class="tap-down" hover-stay-time="85" class="primary-btn full-btn {{busy ? 'is-busy' : ''}}" bindtap="submitGoods">{{busy ? '上架中…' : '立即上架'}}</view>
+</bottom-sheet>
+<lucky-wheel id="luckyWheel" wx:if="{{showWheelModal}}" theme="{{themeClass}}" closing="{{closing}}" pool="{{wheelPool}}" price="{{blindBox.price}}" remain="{{blindBox.remain}}" coins="{{myCoins}}" bind:close="closeAllModals" bind:config="openWheelConfigFromModal" bind:draw="onWheelDraw" bind:settled="onWheelSettled" />
+<bottom-sheet locked="{{busy}}" theme="{{themeClass}}" wx:if="{{showBlindConfigModal}}" title="设置心意转盘" closing="{{closing}}" bind:close="closeAllModals">
+  <view class="field"><text class="field-label">单次抽取爱心币</text><input disabled="{{busy}}" class="field-input" type="number" value="{{blindForm.price}}" data-path="blindForm.price" maxlength="8" bindinput="onField" /></view>
+  <view class="field"><text class="field-label">每日次数上限</text><input disabled="{{busy}}" class="field-input" type="number" value="{{blindForm.dailyLimit}}" data-path="blindForm.dailyLimit" maxlength="5" bindinput="onField" /></view>
+  <view hover-class="tap-down" hover-stay-time="85" class="primary-btn full-btn {{busy ? 'is-busy' : ''}}" bindtap="saveBlindConfig">{{busy ? '保存中…' : '保存设置'}}</view>
+</bottom-sheet>

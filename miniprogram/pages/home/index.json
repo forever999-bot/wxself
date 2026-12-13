@@ -1,0 +1,14 @@
+{
+  "disableScroll": true,
+  "usingComponents": {
+    "module-dock": "/custom-tab-bar/index",
+    "home-panel": "./panel",
+    "wallet-panel": "/pages/wallet/index",
+    "notify-panel": "/pages/notify/index",
+    "chat-panel": "/pages/chatlab/index",
+    "games-panel": "/subpackages/games/index"
+  },
+  "componentPlaceholder": {
+    "games-panel": "view"
+  }
+}

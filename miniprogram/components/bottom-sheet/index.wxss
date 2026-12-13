@@ -1,0 +1,19 @@
+.modal-mask{position:fixed;inset:0;z-index:9999}
+.sheet-dimmer{position:absolute;inset:0;background:rgba(37,26,44,.24);touch-action:none;animation:glassFade .24s ease;transition:opacity .26s ease}
+.modal-sheet{position:absolute;bottom:0;left:0;display:flex;flex-direction:column;width:100%;max-height:78vh;max-height:min(78vh,calc(100vh - env(safe-area-inset-top) - 52px));box-sizing:border-box;overflow:hidden;border-radius:52rpx 52rpx 0 0;background:radial-gradient(ellipse 58% 160rpx at var(--shine) 0%,rgba(255,255,255,.96),transparent),linear-gradient(142deg,rgba(var(--tint),.18),transparent 45%,rgba(var(--glow),.14)),rgba(255,252,250,.94);box-shadow:inset 0 3rpx 2rpx #fff,inset 0 0 0 2rpx rgba(255,255,255,.78),0 -16rpx 58rpx rgba(38,24,46,.14);transform-origin:center bottom;transform:translate3d(0,var(--pull-y),0) scaleY(var(--stretch));transition:transform .35s cubic-bezier(.2,.86,.28,1.17);animation:glassRise .34s cubic-bezier(.2,.84,.24,1)}
+.theme-sky .modal-sheet{background:radial-gradient(ellipse 58% 160rpx at var(--shine) 0%,rgba(255,255,255,.96),transparent),linear-gradient(142deg,rgba(var(--tint),.18),transparent 45%,rgba(var(--glow),.14)),rgba(245,251,253,.94)}
+.modal-sheet{-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+.is-dragging{transition:none;animation:none}
+.is-dragging .sheet-grip::before{background:var(--accent);transform:scaleX(1.2)}
+.is-locked .sheet-grip::before,.is-locked .modal-close{opacity:.48}
+.is-locked .sheet-content{pointer-events:none}
+.is-closing .modal-sheet{animation:none;transform:translate3d(0,105%,0);transition:transform .26s cubic-bezier(.32,0,.65,.72);pointer-events:none}
+.is-closing .sheet-dimmer{animation:none;opacity:0}
+.sheet-grip{flex:none;padding:22rpx 32rpx 0;touch-action:none}
+.sheet-grip::before{content:"";display:block;width:78rpx;height:9rpx;margin:0 auto 16rpx;border-radius:10rpx;background:rgba(var(--shade),.27);box-shadow:0 2rpx 2rpx #fff;transition:transform .18s ease,background-color .18s ease,opacity .18s ease}
+.modal-close{background:rgba(255,255,255,.64);box-shadow:inset 0 2rpx 3rpx #fff,0 4rpx 14rpx rgba(var(--shade),.09)}
+.sheet-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-bottom:28rpx;-webkit-overflow-scrolling:touch}
+.sheet-content{padding:4rpx 32rpx 40rpx;padding-bottom:calc(40rpx + env(safe-area-inset-bottom))}
+@keyframes glassFade{from{opacity:0}to{opacity:1}}
+@keyframes glassRise{from{transform:translate3d(0,105%,0)}to{transform:translate3d(0,0,0)}}
+@media (prefers-reduced-motion:reduce){.modal-sheet,.sheet-dimmer,.is-closing .modal-sheet,.sheet-grip::before{animation:none;transition:none}.is-dragging .sheet-grip::before{transform:none}}

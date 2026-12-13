@@ -1,0 +1,40 @@
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 80% 20%,#ffe4ee,transparent 66%),linear-gradient(#fff2f3,transparent);color:#53363e;--rose:#b6385e;transition:color .35s}
+.sky{background:radial-gradient(ellipse at 80% 20%,#dbf4ff,transparent 66%),linear-gradient(#eaf8ff,transparent);color:#304958;--rose:#246887}
+.photo{position:absolute;bottom:0;left:0;width:100%;height:375rpx;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.compact .photo{height:100%}
+.veil{position:absolute;inset:0;background:linear-gradient(180deg,#ffede5 calc(100% - 375rpx),transparent calc(100% - 280rpx)),linear-gradient(90deg,rgba(255,247,235,.76),transparent 50%);-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.compact .veil{background:linear-gradient(165deg,#ffffff70,transparent 55%)}
+.hero .custom{background:linear-gradient(90deg,#fffaf6,rgba(255,250,246,.85) 32%,transparent 75%)}
+.title-row,.avatars,.mine,.days{display:flex;align-items:center}
+.title-row{position:relative;height:44px;margin-left:32rpx;max-width:59%;gap:18rpx}
+.title{min-width:0;font-size:35rpx;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.back-btn{font-size:48rpx;width:62rpx;text-align:center;line-height:58rpx;border-radius:50%}
+.mine,.back-btn{position:relative;flex:none;background:linear-gradient(140deg,#ffffffde,#ffffff88 60%,#ffffffb3);box-shadow:inset 0 3rpx 5rpx #fff,inset 0 0 0 2rpx #ffffffb3,0 7rpx 18rpx #78394b12;transition:transform .15s}
+.mine::after,.back-btn::after{content:"";position:absolute;inset:-9px -6px}
+.mine:active,.back-btn:active,.hero-press{transform:scale(.96);opacity:.86}
+.mine:focus,.back-btn:focus{outline:3rpx solid var(--rose);outline-offset:3rpx}
+.mine{padding:9rpx 19rpx;border-radius:40rpx;font-size:23rpx;font-weight:600;flex-shrink:0}
+.mine-icon{width:31rpx;height:31rpx;margin-right:7rpx}
+.couple{position:relative;padding:30rpx 0 0 44rpx;height:278rpx;font-size:27rpx;font-weight:600}
+.avatar{width:66rpx;height:66rpx;border:4rpx solid #fff;border-radius:50%;background:#fff1ef;box-shadow:0 4rpx 12rpx #83443820}
+.link{position:relative;margin:0 -7rpx;z-index:1;font-size:32rpx;color:#ef7090;text-shadow:0 2rpx #fff}
+.duration{margin-top:16rpx}
+.days{align-items:baseline;font-size:30rpx;color:var(--rose);font-weight:700;line-height:1.05}
+.number{font-family:"Nunito","Varela Round","Arial Rounded MT Bold","PingFang SC",sans-serif;font-size:88rpx;letter-spacing:-2rpx;font-weight:700;font-variant-numeric:tabular-nums;margin-right:12rpx;text-shadow:0 4rpx 12rpx rgba(136,54,85,.14)}
+.long{font-size:68rpx}
+.compact-bar{position:relative;display:flex;align-items:center;justify-content:space-between;padding:6rpx 32rpx 4rpx}
+.sub-chip{display:inline-flex;align-items:center;padding:10rpx 24rpx;border-radius:999rpx;font-size:24rpx;font-weight:600;color:var(--rose);background:linear-gradient(140deg,#ffffffe6,#ffffff99 60%,#ffffffbd);box-shadow:inset 0 2rpx 4rpx #fff,inset 0 0 0 2rpx #ffffffb8,0 6rpx 14rpx #78394b10}
+.scene{width:116rpx;height:96rpx;margin:-20rpx 0 -10rpx;animation:breathe 5s ease-in-out infinite;transform-origin:center bottom;flex-shrink:0}
+.scene.moving-cat{animation:none}
+.still-cat{display:none}
+.kit{position:relative;width:55rpx;height:40rpx;flex-shrink:0}
+.tail{position:absolute;right:0;bottom:0;width:20rpx;height:23rpx;border:7rpx solid #e99558;border-left:none;border-top:none;border-radius:0 0 24rpx 0;transform-origin:left bottom;animation:wag 3.6s ease-in-out infinite}
+.face,.face:before,.face:after{position:absolute;background:#ffb46f}
+.face{width:42rpx;height:32rpx;bottom:0;border-radius:45%;box-shadow:inset 0 -6rpx #ffce95}
+.face:before,.face:after{content:"";width:16rpx;height:18rpx;top:-6rpx;border-radius:4rpx 16rpx 0 0}
+.face:before{left:1rpx}.face:after{right:1rpx;transform:scaleX(-1)}
+.eyes{position:absolute;left:10rpx;top:12rpx;width:5rpx;height:7rpx;border-radius:50%;background:#53363e;box-shadow:17rpx 0 #53363e;animation:blink 5s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes wag{0%,65%,100%{transform:rotate(0)}80%{transform:rotate(-24deg)}}
+@keyframes breathe{50%{transform:scale(1.012) translateY(-3rpx)}}
+@media (prefers-reduced-motion:reduce){.scene,.tail,.eyes{animation:none}.moving-cat{display:none}.still-cat{display:block}.mine,.back-btn,.hero{transition:none}.mine:active,.back-btn:active,.hero-press{transform:none}}

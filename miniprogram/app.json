@@ -1,0 +1,24 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/mine/index"
+  ],
+  "subpackages": [
+    {
+      "root": "subpackages/games",
+      "name": "games",
+      "pages": []
+    }
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#FFFAF6",
+    "navigationBarTitleText": "Youme",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FFFAF6"
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

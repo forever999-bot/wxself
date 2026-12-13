@@ -1,0 +1,26 @@
+<template name="sticky-cover">
+  <view aria-hidden="true" style="height:{{geometry.coverTop}}px"></view>
+  <view class="cover" style="height:{{geometry.range}}px;top:{{geometry.coverTop - geometry.range}}px">
+    <image class="room" mode="aspectFill" src="{{banner}}" style="{{wide ? 'min-width:' + geometry.range * 2 + 'px;left:auto;' : ''}}" />
+    <view class="shade"></view>
+    <view class="caption">
+      <block wx:if="{{avatars}}">
+        <image class="couple-avatar" src="{{avatars[0]}}" mode="aspectFill" />
+        <image class="couple-avatar partner-avatar" src="{{avatars[1]}}" mode="aspectFill" />
+      </block>
+      <text class="caption-text">{{caption}}</text>
+    </view>
+  </view>
+  <view wx:if="{{waiting}}" class="feature-row feature-loading" aria-hidden="true">
+    <view class="feature-icon"></view>
+    <view class="feature-copy"></view>
+  </view>
+</template>
+<template name="sticky-chrome">
+  <view class="glass" style="height:{{geometry.navHeight}}px" aria-hidden="true">
+    <image class="frost" src="{{banner}}" mode="aspectFill" style="height:{{geometry.heroHeight}}px;top:-{{geometry.range / 2}}px" />
+    <view class="glass-glint"></view>
+  </view>
+  <view class="headline" style="top:{{geometry.titleY}}px">{{pageTitle}}</view>
+  <view class="nest" style="top:{{geometry.navCenter}}px" bindtap="openHeaderMine" aria-role="button" aria-label="打开小窝设置" hover-class="tap-down"><image src="/images/felt/cottage.png" />小窝</view>
+</template>

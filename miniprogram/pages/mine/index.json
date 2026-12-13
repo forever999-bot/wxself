@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "bottom-sheet": "/components/bottom-sheet/index",
+    "hero-banner": "/components/hero-banner/index"
+  }
+}

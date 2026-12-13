@@ -1,0 +1,207 @@
+function getNodes(owner, s, mode) {
+  if (mode !== 'tabs' && s.mode === mode && s.slider) return s
+  s.mode = mode
+  s.light = owner.selectComponent('.liquid-light')
+  if (mode === 'dock') {
+    s.wrap = owner.selectComponent('.tabbar-wrap'); s.inner = owner.selectComponent('.tabbar-inner')
+    s.slider = owner.selectComponent('.slider'); s.glass = owner.selectComponent('.lens'); s.refl = owner.selectComponent('.reflection'); s.track = owner.selectComponent('.pages')
+  } else if (mode === 'cat') {
+    s.wrap = owner.selectComponent('.cat-dock-wrap'); s.inner = owner.selectComponent('.cat-dock-inner')
+    s.slider = owner.selectComponent('.cat-slider'); s.glass = owner.selectComponent('.cat-lens'); s.refl = owner.selectComponent('.cat-reflection'); s.track = null
+  } else {
+    s.wrap = s.inner = owner.selectComponent('.tabs')
+    s.slider = owner.selectComponent('.lens'); s.glass = owner.selectComponent('.tab-glass'); s.refl = owner.selectComponent('.tab-reflection'); s.track = owner.selectComponent('.section-track')
+  }
+  return s
+}
+function reflectLight(s, pos, velocity) {
+  if (!s.light) return
+  var base = 40 * pos / Math.max(1, s.count - 1) - 20
+  var shift = Math.round(Math.max(-36, Math.min(36, base - velocity * 18)))
+  if (shift === s.lightShift) return
+  s.lightShift = shift
+  s.light.setStyle({ transform: 'translate3d(' + shift + '%,0,0)' })
+}
+function stretchGlass(s, raw, pos, direction, speed) {
+  if (!s.glass) return 0;
+  var edge = raw - pos, pull = Math.abs(edge);
+  var stretch = Math.round(100 * Math.min(0.24, speed * 0.13 + pull * 0.12)) / 100;
+  var origin = direction > 0 ? 'left center' : 'right center';
+  if (s.stretch !== stretch || s.origin !== origin) {
+    s.stretch = stretch; s.origin = origin;
+    s.glass.setStyle({ transformOrigin: origin, transform: stretch ? 'scale(' + (1 + stretch) + ',' + (1 - stretch * 0.5) + ')' : 'none' });
+  }
+  return edge * 0.18 / (pull + 0.6);
+}
+// Taps blend just the two panels. A drag keeps the continuous, finger-driven track.
+function prepareDock(owner, s, pos, drag) {
+  var from = s.panelPos || 0
+  if (!drag && !s.tracking && from === pos) return
+  if (s.departing) {
+    s.departing.removeClass('departing')
+    s.departing.setStyle({ transform: 'none' })
+    s.departing = null
+  }
+  if (drag || s.tracking) {
+    s.track.removeClass('direct')
+  } else {
+    s.track.addClass('direct')
+    var panes = owner.selectAllComponents('.module')
+    s.departing = panes[from]
+    if (s.departing) {
+      s.departing.setStyle({ transform: 'translate3d(' + ((pos - from) * 100) + '%,0,0)' })
+      s.departing.addClass('departing')
+    }
+  }
+  s.panelPos = pos
+  s.tracking = drag
+}
+function paintSlider(owner, s, pos, drag, drift) {
+  if (!drag) reflectLight(s, pos, 0)
+  if (!drag && s.glass && s.stretch) { s.stretch = 0; s.glass.setStyle({ transform: 'none' }); }
+  var n = s.count || 1
+  if (s.inner) { if (drag) s.inner.addClass('dragging'); else s.inner.removeClass('dragging') }
+  if (s.track) {
+    if (s.mode === 'dock') prepareDock(owner, s, pos, drag)
+    if (drag) s.track.addClass('tracking'); else s.track.removeClass('tracking')
+    s.track.setStyle({ transform: 'translate3d(' + (-pos * 100) + '%,0,0)' })
+  }
+  if (s.slider) s.slider.setStyle({ width: (100 / n) + '%', transform: 'translate3d(' + ((pos + (drift || 0)) * 100) + '%,0,0)' })
+  if (s.refl) s.refl.setStyle({ width: (n * 100) + '%', transform: 'translate3d(' + (-pos * 100 / n) + '%,0,0)' })
+}
+function sRect(v, o, owner) {
+  if (!v) return
+  var s = owner.getState()
+  s.rect = v; s.count = v.count || s.count || 1
+  getNodes(owner, s, v.mode || 'dock')
+}
+function sSync(v, o, owner) {
+  if (v === undefined || v === null) return
+  var s = owner.getState()
+  if (!s.slider && v && !s.mode) getNodes(owner, s, 'dock')
+  s.sel = (+v) || 0
+  if (s.slider) paintSlider(owner, s, s.sel, false)
+}
+function sCancel(e, owner) {
+  var s = owner.getState()
+  s.g = null; s.drag = false
+  if (s.wrap) s.wrap.removeClass('pressed')
+  if (s.slider) paintSlider(owner, s, s.sel || 0, false)
+}
+function sStart(e, owner) {
+  if (e.touches.length !== 1) return sCancel(e, owner)
+  var s = owner.getState(), t = e.touches[0], ds = e.currentTarget.dataset
+  getNodes(owner, s, ds.mode || s.mode || 'dock')
+  if (s.mode === 'tabs') {
+    var count = +ds.count, width = +ds.width;
+    if (count > 1 && (!s.rect || !s.rect.width || s.rect.count !== count)) {
+      if (width > 0) s.rect = { left: +ds.left || 0, width: width, count: count };
+      s.count = count;
+    }
+  }
+  s.g = { id: t.identifier, x: t.clientX, y: t.clientY, idx: +ds.index, lastX: t.clientX, time: e.timeStamp || getDate().getTime() }
+  s.drag = false; s.focus = s.sel || 0
+  if (s.wrap) s.wrap.addClass('pressed')
+  reflectLight(s, s.g.idx, s.g.idx > s.sel ? -1 : 1)
+  owner.callMethod('onSliderTick', { warm: s.mode === 'dock' })
+}
+function sTrack(owner, s, t, time) {
+  var g = s.g, r = s.rect
+  if (!g || !t || t.identifier !== g.id) return
+  var dx = t.clientX - g.x, dy = t.clientY - g.y
+  if (s.mode !== 'tabs' && r) {
+    // The category rail scrolls with the page, so its measured top can be stale.
+    var outsideY = s.mode === 'cat' ? Math.abs(dy) > (r.bottom - r.top) / 2 + 12 : t.clientY < r.top - 12 || t.clientY > r.bottom + 12
+    if (outsideY || t.clientX < r.left - 12 || t.clientX > r.right + 12) return sCancel(null, owner)
+  }
+  if (!s.drag && Math.abs(dy) > Math.max(s.mode === 'tabs' ? 6 : 12, Math.abs(dx))) return sCancel(null, owner)
+  if (!r || !r.width || (!s.drag && Math.abs(dx) < (s.mode === 'tabs' ? 6 : 5))) return
+  var n = s.count || 1, grabbed = g.idx === (s.sel || 0)
+  var raw = grabbed ? (s.sel || 0) + dx * n / r.width : (t.clientX - r.left) * n / r.width - 0.5
+  var pos = Math.max(0, Math.min(n - 1, raw)), f = Math.round(pos)
+  s.drag = true
+  if (f !== s.focus) { s.focus = f; owner.callMethod('onSliderTick', {}) }
+  var now = time || getDate().getTime(), dxStep = t.clientX - g.lastX;
+  var elapsed = Math.max(8, now - g.time), speed = Math.min(2, Math.abs(dxStep) / elapsed);
+  if (dxStep) { g.lastX = t.clientX; g.time = now; }
+  reflectLight(s, pos, dxStep < 0 ? -speed : speed)
+  var drift = stretchGlass(s, raw, pos, dxStep || dx, speed);
+  paintSlider(owner, s, pos, true, drift)
+}
+function sMove(e, owner) { if (e.touches.length !== 1) return sCancel(e, owner); sTrack(owner, owner.getState(), e.touches[0], e.timeStamp) }
+function sEnd(e, owner) {
+  var s = owner.getState(), t = e.changedTouches[0]
+  s.lastEnd = getDate().getTime()
+  if (!s.g || !t || t.identifier !== s.g.id) return sCancel(e, owner)
+  sTrack(owner, s, t, e.timeStamp)
+  if (!s.g) return
+  var idx = s.drag ? s.focus : s.g.idx
+  s.g = null; s.drag = false; s.sel = idx
+  if (s.wrap) s.wrap.removeClass('pressed')
+  paintSlider(owner, s, idx, false)
+  owner.callMethod('onSliderSelect', { index: idx })
+}
+function sTap(e, owner) {
+  var s = owner.getState()
+  if (getDate().getTime() - (s.lastEnd || 0) < 400) return
+  var idx = +e.currentTarget.dataset.index
+  getNodes(owner, s, e.currentTarget.dataset.mode || s.mode || 'dock')
+  s.sel = idx
+  paintSlider(owner, s, idx, false)
+  owner.callMethod('onSliderSelect', { index: idx, fromTap: true })
+}
+function setSwipe(owner, idx, pull, delW) {
+  var tracks = owner.selectAllComponents('.swipe-track'), dels = owner.selectAllComponents('.swipe-del')
+  var rev = pull < delW ? pull / delW : 1
+  if (tracks[idx]) tracks[idx].setStyle({ transform: pull ? 'translate3d(' + (-pull) + 'px,0,0)' : 'translate3d(0,0,0)' })
+  if (dels[idx]) dels[idx].setStyle({ width: Math.max(50, pull - 18) + 'px', opacity: '' + rev, transform: 'translateY(-50%) scale(' + rev + ')' })
+}
+function closeOpenSwipe(owner, s) {
+  // A cancelled gesture has already moved the row, even before wEnd assigns openIdx.
+  if (s.sw) {
+    if (s.sw.idx !== s.openIdx) setSwipe(owner, s.sw.idx, 0, s.delW || 68)
+    s.sw.inst.removeClass('sliding'); s.sw.inst.removeClass('armed')
+  }
+  if (s.openIdx >= 0) { setSwipe(owner, s.openIdx, 0, s.delW || 68); if (s.openInst) { s.openInst.removeClass('sliding'); s.openInst.removeClass('armed') } }
+  s.openIdx = -1; s.openId = ''; s.openInst = null; s.sw = null; s.armed = false
+}
+function wReset(v, o, owner) { if (v) closeOpenSwipe(owner, owner.getState()) }
+function wStart(e, owner) {
+  var ds = e.currentTarget.dataset, s = owner.getState(), t = e.touches && e.touches[0]
+  if (ds.disabled || !t || e.touches.length !== 1) return closeOpenSwipe(owner, s)
+  var idx = +ds.idx, id = ds.id, delW = (+ds.del) || 68
+  s.delW = delW
+  if (s.openIdx >= 0 && s.openIdx !== idx) { closeOpenSwipe(owner, s); s.closedOther = true } else s.closedOther = false
+  s.sw = { idx: idx, id: id, inst: e.instance, x: t.clientX, y: t.clientY, t: getDate().getTime(), w: (+ds.w) || 347, base: s.openId === id ? delW : 0, lock: '', dx: 0, pull: -1 }
+}
+function wMove(e, owner) {
+  var s = owner.getState(), sw = s.sw, t = e.touches && e.touches[0]
+  if (!sw || !t) return
+  var dx = t.clientX - sw.x, dy = t.clientY - sw.y
+  if (!sw.lock) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; sw.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y' }
+  if (sw.lock !== 'x') return
+  sw.dx = dx
+  var pull = Math.round(Math.max(0, Math.min(sw.w, sw.base - dx)))
+  if (pull === sw.pull) return
+  sw.pull = pull
+  var armed = pull >= sw.w * (s.armed ? 0.58 : 0.66)
+  sw.inst.addClass('sliding')
+  if (armed !== s.armed) { s.armed = armed; if (armed) { sw.inst.addClass('armed'); owner.callMethod('onSwipeArm', {}) } else sw.inst.removeClass('armed') }
+  setSwipe(owner, sw.idx, pull, s.delW || 68)
+}
+function wEnd(e, owner) {
+  var s = owner.getState(), sw = s.sw
+  if (!sw) return
+  // Restore the track before requesting deletion: the user can still cancel the confirmation.
+  if (s.armed && sw.lock === 'x') { closeOpenSwipe(owner, s); owner.callMethod('onSwipeDelete', { id: sw.id }); return; }
+  s.sw = null
+  sw.inst.removeClass('sliding'); sw.inst.removeClass('armed')
+  if (sw.lock !== 'x') { if (s.closedOther) owner.callMethod('onSwipeState', { openId: '', closedOther: true }); return; }
+  var vx = sw.dx / Math.max(getDate().getTime() - sw.t, 1), delW = s.delW || 68
+  var open = vx < -0.35 && sw.dx < -14 ? true : (vx > 0.35 && sw.dx > 14 ? false : sw.pull > delW / 2)
+  setSwipe(owner, sw.idx, open ? delW : 0, delW)
+  s.openIdx = open ? sw.idx : -1; s.openId = open ? sw.id : ''; s.openInst = open ? sw.inst : null
+  owner.callMethod('onSwipeState', { openId: s.openId, slid: true, opened: open })
+}
+function wCancel(e, owner) { var s = owner.getState(); closeOpenSwipe(owner, s); owner.callMethod('onSwipeState', { openId: '' }) }
+module.exports = { sRect: sRect, sSync: sSync, sStart: sStart, sMove: sMove, sEnd: sEnd, sCancel: sCancel, sTap: sTap, wReset: wReset, wStart: wStart, wMove: wMove, wEnd: wEnd, wCancel: wCancel }

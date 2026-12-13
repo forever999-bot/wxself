@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1120" viewBox="0 0 1440 1120" font-family="Microsoft YaHei, sans-serif"><title>Youme 模块架构</title>
+<rect x="0" y="0" width="1440" height="1120" rx="0" fill="#f6f9fc"/>
+<text x="720" y="62" text-anchor="middle" font-size="38" font-weight="700" fill="#142d45">Youme   /   微信小程序模块架构</text>
+<text x="720" y="103" text-anchor="middle" font-size="20" font-weight="400" fill="#445f75">从页面事件到数据存储    ·    箭头表示调用方向    ·    云端与本地按运行模式二选一</text>
+<rect x="50" y="135" width="1340" height="182" rx="16" fill="#e4ecf4"/>
+<text x="720" y="174" text-anchor="middle" font-size="24" font-weight="700" fill="#142d45">01    页面与组件     /     pages/home/index.js 管理五个面板，pages/mine 独立展示</text>
+<rect x="70" y="197" width="420" height="100" rx="16" fill="white"/>
+<text x="280" y="237" text-anchor="middle" font-size="21" font-weight="700" fill="#142d45">首页  ·  动态  ·  ChatLab</text>
+<text x="280" y="274" text-anchor="middle" font-size="19" font-weight="400" fill="#445f75">home/panel   /   notify   /   chatlab</text>
+<rect x="510" y="197" width="420" height="100" rx="16" fill="white"/>
+<text x="720" y="237" text-anchor="middle" font-size="21" font-weight="700" fill="#142d45">钱包    pages/wallet</text>
+<text x="720" y="274" text-anchor="middle" font-size="19" font-weight="400" fill="#445f75">积分   ·   商品   ·   转盘   ·   券</text>
+<rect x="950" y="197" width="420" height="100" rx="16" fill="white"/>
+<text x="1160" y="237" text-anchor="middle" font-size="21" font-weight="700" fill="#142d45">游戏分包    subpackages/games</text>
+<text x="1160" y="274" text-anchor="middle" font-size="19" font-weight="400" fill="#445f75">真心话   ·   双人对战   ·   骰子</text>
+<rect x="718" y="317" width="4" height="26" rx="0" fill="#68869b"/>
+<path d="M712 341 h16 l-8 10Z" fill="#68869b"/>
+<rect x="50" y="351" width="1340" height="114" rx="16" fill="#142d45"/>
+<text x="720" y="397" text-anchor="middle" font-size="26" font-weight="700" fill="white">02    客户端服务     /     utils/service.js    ·    call(action, payload)</text>
+<text x="720" y="437" text-anchor="middle" font-size="20" font-weight="400" fill="#dbeaf5">utils/page.js  读取缓存并刷新    →    service  选择数据源并合并首页请求    →    app.js  同步返回状态</text>
+<rect x="375" y="484" width="690" height="4" rx="0" fill="#68869b"/>
+<rect x="718" y="465" width="4" height="22" rx="0" fill="#68869b"/>
+<rect x="373" y="486" width="4" height="19" rx="0" fill="#68869b"/>
+<path d="M367 503 h16 l-8 10Z" fill="#68869b"/>
+<rect x="50" y="513" width="650" height="315" rx="16" fill="#dcf3ef"/>
+<text x="375" y="560" text-anchor="middle" font-size="24" font-weight="700" fill="#00695f">03 A    微信云开发   /   coupleService</text>
+<text x="375" y="606" text-anchor="middle" font-size="20" font-weight="400" fill="#142d45">index.js    身份检查与请求分发</text>
+<text x="375" y="645" text-anchor="middle" font-size="20" font-weight="400" fill="#142d45">homes.js    成员校验、绑定与事务写入</text>
+<text x="375" y="684" text-anchor="middle" font-size="20" font-weight="400" fill="#142d45">chatlab.js    访问控制、快照解密与同步请求</text>
+<rect x="70" y="710" width="610" height="90" rx="16" fill="white"/>
+<text x="375" y="748" text-anchor="middle" font-size="21" font-weight="700" fill="#00695f">actions.js    →    actions/*.js</text>
+<text x="375" y="781" text-anchor="middle" font-size="18" font-weight="400" fill="#445f75">按操作名查找处理函数</text>
+<rect x="373" y="828" width="4" height="26" rx="0" fill="#68869b"/>
+<path d="M367 852 h16 l-8 10Z" fill="#68869b"/>
+<rect x="50" y="862" width="650" height="74" rx="16" fill="#00695f"/>
+<text x="375" y="908" text-anchor="middle" font-size="20" font-weight="700" fill="white">微信云数据库    youme_homes  ·  youme_chatlab</text>
+<rect x="1063" y="486" width="4" height="19" rx="0" fill="#68869b"/>
+<path d="M1057 503 h16 l-8 10Z" fill="#68869b"/>
+<rect x="740" y="513" width="650" height="315" rx="16" fill="#e5edfd"/>
+<text x="1065" y="560" text-anchor="middle" font-size="24" font-weight="700" fill="#3057a4">03 B    本地调试   /   utils/mockDb.js</text>
+<text x="1065" y="606" text-anchor="middle" font-size="20" font-weight="400" fill="#142d45">dispatch()    角色选择与请求分发</text>
+<text x="1065" y="645" text-anchor="middle" font-size="20" font-weight="400" fill="#142d45">mock/store.js    初始化、读取与保存</text>
+<text x="1065" y="684" text-anchor="middle" font-size="20" font-weight="400" fill="#142d45">ChatLab 同步仅返回模拟状态</text>
+<rect x="760" y="710" width="610" height="90" rx="16" fill="white"/>
+<text x="1065" y="748" text-anchor="middle" font-size="21" font-weight="700" fill="#3057a4">mock/actions.js    →    mock/actions/*.js</text>
+<text x="1065" y="781" text-anchor="middle" font-size="18" font-weight="400" fill="#445f75">按操作名查找处理函数</text>
+<rect x="1063" y="828" width="4" height="26" rx="0" fill="#68869b"/>
+<path d="M1057 852 h16 l-8 10Z" fill="#68869b"/>
+<rect x="740" y="862" width="650" height="74" rx="16" fill="#3057a4"/>
+<text x="1065" y="908" text-anchor="middle" font-size="20" font-weight="700" fill="white">微信本地存储    wx.getStorageSync  /  wx.setStorage</text>
+<rect x="50" y="964" width="1340" height="121" rx="16" fill="#eee9f8"/>
+<text x="720" y="1004" text-anchor="middle" font-size="22" font-weight="700" fill="#69449c">两端的业务模块    /    操作名保持一致，代码随各自的包独立加载</text>
+<text x="154" y="1041" text-anchor="middle" font-size="19" font-weight="700" fill="#142d45">个人与主题</text>
+<text x="154" y="1069" text-anchor="middle" font-size="17" font-weight="400" fill="#445f75">profile</text>
+<text x="342" y="1041" text-anchor="middle" font-size="19" font-weight="700" fill="#142d45">纪念日与回忆</text>
+<text x="342" y="1069" text-anchor="middle" font-size="17" font-weight="400" fill="#445f75">memories</text>
+<text x="530" y="1041" text-anchor="middle" font-size="19" font-weight="700" fill="#142d45">积分与商品</text>
+<text x="530" y="1069" text-anchor="middle" font-size="17" font-weight="400" fill="#445f75">wallet</text>
+<text x="718" y="1041" text-anchor="middle" font-size="19" font-weight="700" fill="#142d45">盲盒与转盘</text>
+<text x="718" y="1069" text-anchor="middle" font-size="17" font-weight="400" fill="#445f75">blindBox</text>
+<text x="906" y="1041" text-anchor="middle" font-size="19" font-weight="700" fill="#142d45">兑换券</text>
+<text x="906" y="1069" text-anchor="middle" font-size="17" font-weight="400" fill="#445f75">coupons</text>
+<text x="1094" y="1041" text-anchor="middle" font-size="19" font-weight="700" fill="#142d45">通知</text>
+<text x="1094" y="1069" text-anchor="middle" font-size="17" font-weight="400" fill="#445f75">notifications</text>
+<text x="1282" y="1041" text-anchor="middle" font-size="19" font-weight="700" fill="#142d45">游戏</text>
+<text x="1282" y="1069" text-anchor="middle" font-size="17" font-weight="400" fill="#445f75">games</text>
+</svg>

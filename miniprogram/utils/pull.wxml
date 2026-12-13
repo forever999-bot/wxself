@@ -1,0 +1,8 @@
+<view class="pull-badge {{themeClass}}" style="top:{{pullTop}}px">
+  <view class="pull-angle"><view class="pull-icon {{refreshing ? 'pull-spin' : ''}}"></view></view>
+  <text wx:if="{{refreshing}}">刷新中…</text>
+  <block wx:else>
+    <text class="pull-more">下拉刷新</text>
+    <text class="pull-release">松开刷新</text>
+  </block>
+</view>

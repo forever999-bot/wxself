@@ -1,0 +1,26 @@
+.divider{height:1rpx;background:var(--border);margin:22rpx 0}
+.share-btn{width:100%;height:78rpx;text-align:center;line-height:78rpx;border-radius:999rpx;background:var(--card);box-shadow:var(--shadow);color:var(--accent-deep);font-size:26rpx;font-weight:700;border:1rpx solid var(--border);padding:0}
+.share-btn::after{border:none}
+.cfg-row{padding:20rpx 0;border-bottom:1rpx solid var(--border);flex-wrap:wrap;gap:16rpx}
+.cfg-row:last-child{border-bottom:none}.cfg-row .row{flex-wrap:wrap}.cfg-row .muted{margin-top:6rpx}
+.cfg-row .pill-btn,.cfg-row .ghost-btn{padding:15rpx 20rpx}
+.profile{background:var(--card-hero);border-radius:32rpx}
+.bound-tag{padding:10rpx 22rpx;border-radius:999rpx;font-size:23rpx;font-weight:600;color:var(--accent-deep);background:var(--card);box-shadow:var(--edge)}
+.nav-edit{gap:20rpx;margin-bottom:18rpx}.nav-edit .field-input{min-width:0}.nav-sample{width:44rpx;height:44rpx;margin-right:10rpx}
+.thumb{width:84rpx;height:74rpx;border-radius:18rpx;background:var(--soft)}.avatar-small{width:52rpx;height:52rpx;border-radius:50%;margin-right:14rpx}
+.themes{gap:20rpx;margin-top:24rpx}
+.sample{flex:1;padding:18rpx;border-radius:26rpx;border:3rpx solid transparent;font-size:26rpx;font-weight:650}
+.rose{background:linear-gradient(135deg,#ffdfeb,#fff3dd);color:#ac3459}.sea{background:linear-gradient(135deg,#d4effe,#ddf9ed);color:#236681}.chosen{border-color:currentColor}
+.sample-row{display:flex;align-items:center;padding:0 12rpx;border-radius:18rpx;background:#ffffffb8;margin-bottom:16rpx}.sample-row image{width:96rpx;height:90rpx}
+.sample-line{height:12rpx;width:35%;background:currentColor;border-radius:12rpx;box-shadow:0 22rpx 0 currentColor;margin:-18rpx auto 0 4rpx;opacity:.5}
+.bound-tag{max-width:60%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.profile .field-input{min-width:0}
+.profile .ghost-btn,.profile .mini-btn,.cfg-row .pill-btn,.cfg-row .ghost-btn,.nav-edit .pill-btn{min-height:72rpx;box-sizing:border-box}
+.profile .share-btn[disabled]{background:var(--card);color:var(--muted);opacity:.6}
+.saving .cfg-row .pill-btn,.saving .cfg-row .ghost-btn,.saving .sample,.saving .profile .ghost-btn{pointer-events:none;opacity:.64}
+.cfg-row .row:first-child{flex-wrap:nowrap}
+.sample{box-shadow:var(--edge),var(--shadow);transition:transform .16s,box-shadow .2s,border-color .2s}
+.sample.chosen{box-shadow:var(--edge),0 6rpx 20rpx rgba(var(--tint),.2)}
+@media (prefers-reduced-motion:reduce){.sample{transition:none}}
+
+.invite-note{margin:0 0 16rpx;line-height:1.5}.profile .full-btn{min-height:72rpx}

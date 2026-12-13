@@ -1,0 +1,33 @@
+<wxs module="g" src="../utils/gesture.wxs" />
+<view class="viewport">
+  <view class="pages">
+    <view class="module"><slot name="home" /></view>
+    <view class="module"><slot name="wallet" /></view>
+    <view class="module"><slot name="notify" /></view>
+    <view class="module"><slot name="chatlab" /></view>
+    <view class="module"><slot name="games" /></view>
+  </view>
+</view>
+<template name="tabContent">
+  <view class="icon-box {{pop ? 'pop' : ''}}">
+    <image class="tab-img" src="{{lit ? item.activeImgSrc : item.imgSrc}}" mode="aspectFit" />
+    <view wx:if="{{item.showUnread && unread > 0}}" class="badge">{{unread > 99 ? '99+' : unread}}</view>
+  </view>
+  <text class="tab-label">{{item.label}}</text>
+</template>
+<view hidden="{{hidden}}" class="dock-shade {{themeClass}}" aria-hidden="true"></view>
+<view hidden="{{hidden}}" class="tabbar-wrap liquid-rail {{themeClass}}" rect="{{dockRect}}" change:rect="{{g.sRect}}" selected="{{selected}}" change:selected="{{g.sSync}}">
+  <view class="tabbar-inner">
+    <view wx:for="{{tabs}}" wx:key="pagePath" class="tab-item" data-index="{{index}}" data-mode="dock" aria-label="{{item.label}}{{item.showUnread && unread > 0 ? '，' + unread + ' 条未读' : ''}}{{selected === index ? '，已选中' : ''}}" aria-role="button" aria-selected="{{selected === index}}"
+      bindtouchstart="{{g.sStart}}" catchtouchmove="{{g.sMove}}" bindtouchend="{{g.sEnd}}" bindtouchcancel="{{g.sCancel}}" bindtap="{{g.sTap}}">
+      <template is="tabContent" data="{{item, unread, lit: false}}" />
+    </view>
+    <view class="slider" style="width:{{100 / tabs.length}}%;transform:translate3d({{selected * 100}}%,0,0)" aria-hidden="true">
+      <view class="lens liquid-lens"><view class="liquid-light" /><view class="zoom">
+        <view class="reflection" style="width:{{tabs.length * 100}}%;transform:translate3d({{-selected * 100 / tabs.length}}%,0,0)">
+          <view wx:for="{{tabs}}" wx:key="pagePath" class="tab-item"><template is="tabContent" data="{{item, unread, lit: true, pop: popIdx === index}}" /></view>
+        </view>
+      </view></view>
+    </view>
+  </view>
+</view>

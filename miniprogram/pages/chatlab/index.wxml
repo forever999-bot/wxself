@@ -1,0 +1,122 @@
+<import src="../../utils/sticky-header.wxml" />
+<wxs module="header" src="../../utils/sticky-header.wxs" />
+<wxs module="g" src="../../utils/gesture.wxs" />
+<view class="page-wrap sticky-panel wall-chatlab {{themeClass}}">
+  <include src="../../utils/wallpaper.wxml" />
+  <view class="stage {{motion}}" geometry="{{geometry}}" change:geometry="{{header.resize}}" done="{{refreshDone}}" change:done="{{header.done}}">
+  <scroll-view class="reader" scroll-y enhanced bounces="{{false}}" show-scrollbar="{{false}}" bindscroll="{{header.scroll}}" bindtouchstart="{{header.start}}" bindtouchmove="{{header.move}}" bindtouchend="{{header.end}}" bindtouchcancel="{{header.cancel}}">
+  <view class="paper" style="min-height:calc(100vh + {{geometry.range}}px)">
+  <template is="sticky-cover" data="{{geometry: geometry, banner: '/images/plush/chatlab-cover.jpg', caption: '双人对话观察站'}}" />
+  <view class="feature-row">
+    <image class="feature-icon" src="/images/plush/chatlab.png" mode="aspectFit" />
+    <view class="feature-copy">
+      <view class="feature-title">聊天印记</view>
+      <view class="feature-sub">{{chatlab && chatlab.summary ? chatlab.summary.totalMessages + ' 条消息 · ' + chatlab.summary.activeDays + ' 天' : loading ? '正在读取…' : '暂无记录'}}</view>
+    </view>
+    <view wx:if="{{chatlab && !denied}}" class="feature-action {{retrying || refreshing ? 'is-busy' : ''}}" aria-role="button" hover-class="tap-down" bindtap="retry">{{retrying || refreshing ? '刷新中' : '刷新'}}</view>
+  </view>
+  <view class="content">
+    <view wx:if="{{loading || !chatlab}}" class="card empty-tip">
+      <image class="empty-cat" src="{{loading ? '/images/felt/hourglass.png' : '/images/plush/journal.png'}}" mode="aspectFit" />
+      <view>{{loading ? '正在读取聊天记录…' : denied ? '仅小窝伴侣可查看' : failed ? '暂时无法读取聊天记录' : '还没有同步聊天数据'}}</view>
+      <view wx:if="{{!loading && !denied}}" hover-class="tap-down" hover-stay-time="85" class="pill-btn retry" bindtap="retry">重新加载</view>
+    </view>
+    <block wx:else>
+      <view wx:if="{{loadFailed}}" class="card row-between load-warning">
+        <text class="muted">未能同步，显示上次的记录</text>
+        <view class="pill-btn {{retrying ? 'is-busy' : ''}}" aria-role="button" hover-class="tap-down" bindtap="retry">{{retrying ? '同步中…' : '重试'}}</view>
+      </view>
+      <view class="card card-hero yesterday-card">
+        <view class="row-between">
+          <view class="section-title">昨日猫语</view>
+          <view class="sync-meta"><view class="muted">{{yesterday}}</view><view wx:if="{{chatlab.syncedAt}}" class="sync-time">同步 {{chatlab.syncedAt}}</view></view>
+        </view>
+        <view class="lead">{{yesterdaySummary}}</view>
+        <view wx:for="{{moods}}" wx:key="key" class="dialog {{index ? 'reply' : ''}}">
+          <view class="speaker">
+            <view class="portrait-wrap"><image class="portrait" src="{{item.avatar}}" mode="aspectFill" /><image class="cat-pin" src="{{index ? '/images/plush/star1.png' : '/images/plush/heart1.png'}}" mode="aspectFit" /></view>
+            <view class="mood-pill">{{item.mood}}</view>
+          </view>
+          <view class="speech">
+            <view class="identity">{{item.name}}</view><view class="detail">{{item.detail}}</view>
+            <view class="fine">文字 {{item.textCount}} 条 · 语音 {{item.voiceCount}} 条<text wx:if="{{item.voiceCount}}">（已识别 {{item.recognized}} 条）</text></view>
+          </view>
+        </view>
+        <view wx:if="{{moods.length}}" class="fine note">心情根据文字和语音转写推测，转写可能有误。</view>
+      </view>
+      <view wx:if="{{sections.length > 1}}" class="tabs liquid-rail row" rect="{{tabsRect}}" change:rect="{{g.sRect}}" selected="{{selected}}" change:selected="{{g.sSync}}">
+        <view wx:for="{{sections}}" wx:key="key" class="tab" data-index="{{index}}" data-mode="tabs" data-count="{{sections.length}}"
+          data-left="{{geometry.gutter}}" data-width="{{geometry.cardWidth}}"
+          catchtouchstart="{{g.sStart}}" catchtouchmove="{{g.sMove}}" catchtouchend="{{g.sEnd}}" catchtouchcancel="{{g.sCancel}}"
+          bindtap="{{g.sTap}}" aria-role="button" aria-selected="{{selected === index}}"><text class="tab-label">{{item.title}}</text></view>
+        <view class="lens" aria-hidden="true" style="width:{{100 / sections.length}}%;transform:translate3d({{selected * 100}}%,0,0)">
+          <view class="tab-glass liquid-lens"><view class="liquid-light" /><view class="tab-zoom">
+            <view class="tab-reflection" style="width:{{sections.length * 100}}%;transform:translate3d({{-selected * 100 / sections.length}}%,0,0)">
+              <view wx:for="{{sections}}" wx:key="key" class="tab"><text class="tab-label">{{item.title}}</text></view>
+            </view>
+          </view></view>
+        </view>
+      </view>
+      <view class="section-window">
+        <view class="section-track" style="transform:translate3d({{0 - selected * 100}}%,0,0)">
+          <view wx:for="{{sections}}" wx:key="key" wx:for-item="part" class="section-page {{index !== selected ? 'inactive' : ''}}">
+            <view wx:if="{{part.key === 'overview'}}">
+              <view class="card">
+                <view class="section-title">和「{{chatlab.sessionName}}」的聊天印记</view>
+                <view class="muted since">第一次聊天在 {{chatlab.summary.firstDate}}</view>
+                <view class="totals row-between">
+                  <view><view class="number">{{chatlab.summary.totalMessages}}</view>消息总数（条）</view>
+                  <image class="pair" src="/images/felt/chat.png" mode="aspectFit" />
+                  <view class="right"><view class="number">{{chatlab.summary.activeDays}}</view>聊天日数（天）</view>
+                </view>
+                <view class="split"><view class="fill" style="width:{{chatlab.summary.meRatio}}%"></view></view>
+                <view class="row-between fine"><text>我 {{chatlab.summary.meCount}} 条 · {{chatlab.summary.meRatio}}%</text><text class="right">TA {{chatlab.summary.taCount}} 条 · {{chatlab.summary.taRatio}}%</text></view>
+              </view>
+              <view wx:if="{{milestones.length}}" class="card">
+                <view class="row section-title"><image class="mark" src="/images/plush/star1.png" />聊天里程碑</view>
+                <view wx:for="{{milestones}}" wx:key="id" class="moment row">
+                  <image class="stamp" src="{{item.coverUrl}}" mode="aspectFit" />
+                  <view class="event">{{item.title}}<view class="fine">{{item.date}}</view></view>
+                  <view class="elapsed"><text wx:if="{{!item.meta.isToday}}">{{item.meta.absDays}}</text>{{item.meta.unit}}</view>
+                </view>
+              </view>
+            </view>
+            <view wx:else class="card">
+              <view class="twins">
+                <view wx:for="{{part.key === 'profiles' ? profiles : preferences}}" wx:key="key" class="twin">
+                  <image class="portrait" src="{{item.avatar}}" mode="aspectFill" /><view class="identity">{{item.name}}</view>
+                  <view class="accent">{{part.key === 'profiles' ? item.archetype : item.styleTag}}</view>
+                  <view wx:if="{{part.key === 'profiles'}}" class="fine">日均 {{item.dailyAvg}} 条</view>
+                </view>
+              </view>
+              <view class="comparison">
+                <view wx:for="{{part.key === 'profiles' ? metrics : channels}}" wx:key="name" class="scale row">
+                  <view class="axis">{{item.name}}</view>
+                  <view wx:for="{{item.values}}" wx:key="key" wx:for-item="v" class="side row">
+                    <text>{{v.amount === null ? '—' : v.amount}}{{part.key === 'language' && v.amount !== null ? '%' : ''}}</text>
+                    <view class="track"><view class="fill" style="width:{{v.amount || 0}}%"></view></view>
+                  </view>
+                </view>
+              </view>
+              <block wx:if="{{part.key === 'profiles'}}">
+                <view wx:for="{{profiles}}" wx:key="key" class="analysis"><view class="identity">{{item.name}}</view><view class="tags"><text wx:for="{{item.tags}}" wx:key="*this">{{item}}</text></view><view class="detail">{{item.summary}}</view></view>
+              </block>
+              <block wx:else>
+                <view wx:for="{{preferences}}" wx:key="key" class="analysis">
+                  <view class="identity">{{item.name}}的口头禅</view>
+                  <view wx:for="{{item.catchphrases}}" wx:key="word" class="phrase row-between"><text>“{{item.word}}”</text><text class="muted">{{item.count}} 次</text></view>
+                  <view wx:if="{{!item.catchphrases.length}}" class="fine">暂时没有常用短语</view>
+                </view>
+              </block>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+  </view>
+  </scroll-view>
+  <template is="sticky-chrome" data="{{geometry: geometry, banner: '/images/plush/chatlab-cover.jpg', pageTitle: pageTitle}}" />
+  <include src="../../utils/pull.wxml" />
+  </view>
+</view>

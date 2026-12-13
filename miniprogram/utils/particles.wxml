@@ -1,0 +1,3 @@
+<view wx:if="{{particles.length}}" class="particle-layer">
+  <text wx:for="{{particles}}" wx:key="id" class="particle-item" style="left:{{item.x}}px;top:{{item.y}}px;color:{{item.color}};font-size:{{item.size}}rpx;--dx:{{item.dx}}px;--dy:{{item.dy}}px;--rot:{{item.rot}}deg;animation-delay:{{item.delay}}ms">{{item.glyph}}</text>
+</view>

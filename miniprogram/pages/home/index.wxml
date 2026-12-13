@@ -1,0 +1,7 @@
+<module-dock id="dock" bindchange="changePanel" bindwarm="warmForDrag">
+  <home-panel slot="home" id="panel0" />
+  <wallet-panel slot="wallet" wx:if="{{mounted[1]}}" id="panel1" />
+  <notify-panel slot="notify" wx:if="{{mounted[2]}}" id="panel2" bindnavigate="navigate" />
+  <chat-panel slot="chatlab" wx:if="{{mounted[3]}}" id="panel3" />
+  <games-panel slot="games" wx:if="{{mounted[4]}}" id="panel4" bindnavigate="navigate" bindready="onGamesReady" />
+</module-dock>

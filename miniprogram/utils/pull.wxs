@@ -1,0 +1,53 @@
+var T = 64
+function draw(owner, s, d, paint) {
+  s.pull = d
+  if (paint) paint(owner, s)
+  else { if (!s.list) s.list = owner.selectComponent('.module-scroll'); s.list.setStyle({ transform: 'translate3d(0,' + d + 'px,0)' }) }
+  if (!s.badge) { s.badge = owner.selectComponent('.pull-badge'); s.arrow = owner.selectComponent('.pull-angle') }
+  var p = Math.max(0, Math.min(1, d / T))
+  s.badge.setStyle({ opacity: '' + Math.min(1, p * 2), transform: 'translate(-50%,' + (p - 1) * 24 + 'px)' })
+  s.arrow.setStyle({ transform: 'rotate(' + p * 360 + 'deg)' })
+  if (s.armed !== (p === 1)) { s.armed = p === 1; if (s.armed) s.badge.addClass('pull-ready'); else s.badge.removeClass('pull-ready') }
+}
+function drag(owner, s, st, paint) {
+  if (s.busy || s.spring) return
+  var d = 128 * st / (st + 140)
+  if (d !== (s.pull || 0)) draw(owner, s, d, paint)
+}
+function spring(owner, s, target, paint) {
+  var id = (s.seq || 0) + 1, from = s.pull, start = getDate().getTime()
+  s.seq = s.spring = id
+  function frame() {
+    if (s.spring !== id) return
+    var t = (getDate().getTime() - start) / 1000
+    if (t >= 0.5) { s.spring = 0; draw(owner, s, target, paint); return; }
+    draw(owner, s, target + (from - target) * Math.exp(-14 * t) * (Math.cos(16 * t) + 0.875 * Math.sin(16 * t)), paint)
+    owner.requestAnimationFrame(frame)
+  }
+  owner.requestAnimationFrame(frame)
+}
+function release(owner, s, cancel, paint) {
+  if (!s.pull || s.busy || s.spring) return
+  s.busy = !cancel && s.pull >= T
+  spring(owner, s, s.busy ? T : 0, paint)
+  if (s.busy) owner.callMethod('refreshPanel', {})
+}
+function complete(owner, paint) { var s = owner.getState(); if (!s.busy) return; s.busy = false; spring(owner, s, 0, paint) }
+function scroll(e, owner) { var s = owner.getState(); s.top = Math.max(0, e.detail.scrollTop); if (e.currentTarget.dataset.swipe) owner.callMethod('onPageScroll', {}) }
+function start(e, owner) {
+  var s = owner.getState()
+  if (e.touches.length !== 1) return cancel(e, owner)
+  if (s.busy || s.spring || e.currentTarget.dataset.disabled) return
+  var p = e.touches[0]; s.touch = { x: p.clientX, y: p.clientY, top: s.top || 0 }
+}
+function move(e, owner) {
+  var s = owner.getState(), t = s.touch
+  if (!t) return
+  if (e.touches.length !== 1) return cancel(e, owner)
+  var p = e.touches[0], dy = p.clientY - t.y, dx = Math.abs(p.clientX - t.x)
+  if (!t.v) { if (Math.max(dx, Math.abs(dy)) < 6) return; if (dy <= dx) return cancel(e, owner); t.v = true }
+  drag(owner, s, s.top >= 1 ? 0 : Math.max(0, dy - t.top))
+}
+function cancel(e, owner) { var s = owner.getState(); s.touch = null; release(owner, s, true) }
+function end(e, owner) { var s = owner.getState(); if (!s.touch) return; s.touch = null; release(owner, s, s.top >= 1 || e.currentTarget.dataset.disabled) }
+module.exports = { scroll: scroll, start: start, move: move, cancel: cancel, end: end, done: function(v, o, w) { if (v) complete(w) }, drag: drag, release: release, complete: complete }

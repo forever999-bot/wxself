@@ -1,0 +1,7 @@
+<view class="plush-wall" aria-hidden="true" style="top:{{geometry ? geometry.heroHeight : 0}}px">
+  <image class="wall-cloud" src="/images/plush/wall-cloud.png" />
+  <image class="wall-beans" src="/images/plush/wall-beans.png" />
+  <image class="wall-wool" src="/images/plush/wall-wool.png" />
+  <image class="wall-nap" src="/images/plush/wall-nap.png" />
+  <image class="wall-trail" src="/images/plush/wall-beans.png" />
+</view>

@@ -1,0 +1,97 @@
+<page-meta page-style="{{showIconModal || showTabModal ? 'overflow:hidden' : ''}}" />
+<view class="page-wrap wall-mine {{themeClass}} {{closing ? 'closing' : ''}}">
+  <include src="../../utils/wallpaper.wxml" />
+  <view class="stage {{motion}}">
+  <hero-banner scene="mine" title="{{pageTitle}}" subtitle="装扮与偏好设置" home="{{home}}" myRole="{{myRole}}" showMineEntry="{{false}}" showBack="{{true}}" />
+  <view class="content {{busy || picking ? 'saving' : ''}}">
+    <include src="../panel-state.wxml" />
+    <block wx:if="{{home}}">
+    <view class="card card-hero profile">
+      <view class="row-between" style="margin-bottom:18rpx">
+        <text class="section-title">个人资料</text>
+        <view wx:if="{{isBound}}" class="bound-tag">已和 {{partnerName}} 绑定</view>
+      </view>
+      <block wx:if="{{!isBound}}">
+        <block wx:if="{{incomingInviteCode && inviteCode && incomingInviteCode !== inviteCode}}">
+          <view class="muted invite-note">你收到了一张小家邀请卡</view>
+          <view hover-class="tap-down" hover-stay-time="85" class="primary-btn full-btn {{busy ? 'is-busy' : ''}}" aria-role="button" aria-disabled="{{busy || picking}}" bindtap="acceptInvitation">{{busyAction === 'bind' ? '加入中…' : '接受邀请'}}</view>
+        </block>
+        <view wx:elif="{{incomingInviteCode && incomingInviteCode === inviteCode}}" class="muted invite-note">这是你的小家邀请卡，转发给 TA 即可。</view>
+        <view wx:elif="{{invalidInvitation}}" class="muted invite-note">这张邀请卡无法打开，请让对方重新分享。</view>
+        <button wx:if="{{!incomingInviteCode || incomingInviteCode === inviteCode}}" disabled="{{busy || picking || !inviteCode}}" class="share-btn" open-type="share" bindtap="haptic">分享邀请卡给 TA</button>
+        <view class="divider"></view>
+      </block>
+      <view style="margin-bottom:16rpx">
+        <view><text class="field-label">在一起日期</text><picker disabled="{{busy || picking}}" bindtap="haptic" mode="date" value="{{startDate}}" data-path="startDate" bindchange="onField"><view class="field-input">{{startDate}}</view></picker></view>
+      </view>
+      <view class="row-between">
+        <view hover-class="tap-down" hover-stay-time="85" class="ghost-btn" bindtap="chooseAvatar"><image class="avatar-small" src="{{preview.avatar}}" mode="aspectFill" />更换头像</view>
+        <view hover-class="tap-down" hover-stay-time="85" class="primary-btn mini-btn {{busy ? 'is-busy' : ''}}" bindtap="saveProfile">{{busyAction === 'profile' ? '保存中…' : '保存日期'}}</view>
+      </view>
+    </view>
+    <view class="card">
+      <view class="section-title" style="margin-bottom:18rpx">外观装扮</view>
+      <view class="cfg-row row-between">
+        <view class="row gap-12"><image class="thumb" src="{{preview.banner}}" mode="aspectFill" /><view class="bold">顶部横幅</view></view>
+        <view class="row gap-10">
+          <view hover-class="tap-down" hover-stay-time="85" class="pill-btn" bindtap="cycleCatBanner">换猫图</view>
+          <view hover-class="tap-down" hover-stay-time="85" class="pill-btn" data-field="bannerImg" bindtap="uploadThemeImage">相册</view>
+          <view wx:if="{{hasBannerImg}}" hover-class="tap-down" hover-stay-time="85" class="ghost-btn" data-field="bannerImg" bindtap="resetThemeImage">恢复</view>
+        </view>
+      </view>
+      <view class="cfg-row row-between">
+        <view class="row gap-12"><image class="thumb" src="{{preview.anniv}}" mode="aspectFill" /><view class="bold">纪念日卡背景</view></view>
+        <view class="row gap-10"><view hover-class="tap-down" hover-stay-time="85" class="pill-btn" data-field="annivCardImg" bindtap="uploadThemeImage">更换</view><view hover-class="tap-down" hover-stay-time="85" wx:if="{{hasAnniv}}" class="ghost-btn" data-field="annivCardImg" bindtap="resetThemeImage">清除</view></view>
+      </view>
+      <view class="cfg-row row-between">
+        <view class="row gap-12"><image class="thumb" src="{{preview.wallet}}" mode="aspectFill" /><view class="bold">小金库背景</view></view>
+        <view class="row gap-10"><view hover-class="tap-down" hover-stay-time="85" class="pill-btn" data-field="walletBgImg" bindtap="uploadThemeImage">更换</view><view hover-class="tap-down" hover-stay-time="85" wx:if="{{hasWallet}}" class="ghost-btn" data-field="walletBgImg" bindtap="resetThemeImage">清除</view></view>
+      </view>
+      <view class="cfg-row row-between">
+        <view><view class="bold">商品图标</view><view class="muted">上传手绘、贴纸或小猫照片</view></view>
+        <view hover-class="tap-down" hover-stay-time="85" class="pill-btn" bindtap="openIconModal">管理图标</view>
+      </view>
+      <view class="cfg-row row-between">
+        <view class="row gap-12"><image class="thumb" src="{{preview.sticker}}" mode="aspectFit" /><view class="bold">双人贴纸</view></view>
+        <view class="row gap-10"><view hover-class="tap-down" hover-stay-time="85" class="ghost-btn" data-field="catCoupleImg" bindtap="uploadThemeImage">换小猫</view><view wx:if="{{hasCatCoupleImg}}" hover-class="tap-down" hover-stay-time="85" class="ghost-btn" data-field="catCoupleImg" bindtap="resetThemeImage">恢复</view></view>
+      </view>
+    </view>
+    <view class="card">
+      <view class="section-title">主题预览</view>
+      <view class="themes row">
+        <view wx:for="{{['cream-pink','sky-mint']}}" wx:key="*this" data-theme="{{item}}" bindtap="switchTheme" aria-role="button" aria-selected="{{theme === item}}" hover-class="tap-down" hover-stay-time="85" class="sample {{index ? 'sea' : 'rose'}} {{theme === item ? 'chosen' : ''}}">
+          <view class="sample-row"><view class="sample-line"></view><image src="{{index ? '/images/plush/pair.png' : '/images/plush/notify.png'}}" mode="aspectFit" /></view>
+          <view class="row-between">{{index ? '海风蓝' : '樱花粉'}}<text wx:if="{{theme === item}}">✓</text></view>
+        </view>
+      </view>
+    </view>
+    <view class="card">
+      <view class="section-title">导航设置</view>
+      <view class="cfg-row row-between">
+        <view><view class="bold">底部导航</view><view class="muted">自定义 5 个导航项的名称与图标</view></view>
+        <view hover-class="tap-down" hover-stay-time="85" class="pill-btn" bindtap="openTabModal">去修改</view>
+      </view>
+    </view>
+    <view wx:if="{{isLocal}}" class="card debug-card">
+      <view class="row-between" style="margin-bottom:14rpx"><text class="section-title">开发调试工具</text><text class="muted">本地 Mock</text></view>
+      <view class="muted" style="margin-bottom:18rpx">当前视角：{{myRole === 'A' ? '我（A 橘猫）' : 'TA（B 白猫）'}}，切换后可单人体验转盘与卡券核销确认。</view>
+      <view class="row gap-12"><view hover-class="tap-down" hover-stay-time="85" class="primary-btn flex-1" bindtap="switchDebugRole">一键切换 我 / TA 视角</view><view hover-class="tap-down" hover-stay-time="85" class="ghost-btn" bindtap="resetDemo">重置示例</view></view>
+    </view>
+    </block>
+  </view>
+  </view>
+  <bottom-sheet locked="{{busy || picking}}" theme="{{themeClass}}" wx:if="{{showIconModal}}" title="自定义商品图标" closing="{{closing}}" bind:close="closeModals">
+    <view wx:for="{{iconKeys}}" wx:key="key" class="cfg-row row-between">
+      <view class="row gap-12"><image class="thumb" src="{{item.src}}" mode="aspectFit" /><text class="bold">{{item.name}}</text></view>
+      <view hover-class="tap-down" hover-stay-time="85" class="pill-btn {{busy || picking ? 'is-busy' : ''}}" data-key="{{item.key}}" bindtap="uploadCustomIcon">上传替换</view>
+    </view>
+    <view hover-class="tap-down" hover-stay-time="85" class="ghost-btn full-btn {{busy || picking ? 'is-busy' : !hasCustomIcons ? 'disabled' : ''}}" aria-role="button" aria-disabled="{{busy || picking || !hasCustomIcons}}" style="margin-top:20rpx" bindtap="resetAllIcons">{{busyAction === 'resetIcons' ? '恢复中…' : hasCustomIcons ? '恢复全部默认小猫图标' : '当前已是默认图标'}}</view>
+  </bottom-sheet>
+  <bottom-sheet locked="{{busy || picking}}" theme="{{themeClass}}" wx:if="{{showTabModal}}" title="底部导航" closing="{{closing}}" bind:close="closeModals">
+    <view wx:for="{{tabPreview}}" wx:key="pagePath" class="row nav-edit">
+      <input disabled="{{busy || picking}}" class="field-input flex-1" value="{{tabLabels[index]}}" data-index="{{index}}" bindinput="onTabLabelInput" maxlength="6" />
+      <view hover-class="tap-down" hover-stay-time="85" class="pill-btn row" data-index="{{index}}" bindtap="cycleTabIcon"><image class="nav-sample" src="{{item.activeImgSrc}}" mode="aspectFit" />换图标</view>
+    </view>
+    <view hover-class="tap-down" hover-stay-time="85" class="primary-btn full-btn {{busy ? 'is-busy' : ''}}" style="margin-top:12rpx" bindtap="saveTabConfig">{{busyAction === 'tabs' ? '保存中…' : '保存并立即生效'}}</view>
+  </bottom-sheet>
+</view>

@@ -1,0 +1,53 @@
+<root-portal>
+  <view class="lw-mask {{theme}} {{closing ? 'is-closing' : ''}}">
+    <view class="lw-dimmer" bindtap="onClose" catchtouchmove="noop"></view>
+    <view class="lw-panel" aria-role="dialog" aria-label="心意转盘">
+      <view class="lw-head" aria-hidden="{{!!resultItem}}" catchtouchmove="noop">
+        <view><view class="lw-title">心意转盘</view><view class="lw-sub">{{price}} 爱心币 / 次 · 今日剩 {{remain}} 次</view></view>
+        <view class="lw-head-right"><view class="lw-coin-pill">♡ {{coins}}</view><view class="lw-close {{spinning ? 'is-disabled' : ''}}" aria-role="button" aria-label="关闭心意转盘" aria-disabled="{{spinning}}" hover-class="{{spinning ? 'none' : 'tap-down'}}" hover-stay-time="85" bindtap="onClose">×</view></view>
+      </view>
+      <view class="lw-scroll" aria-hidden="{{!!resultItem}}">
+        <view wx:if="{{!slices.length}}" class="lw-empty"><image class="lw-empty-img" src="/images/felt/wheel.png" mode="aspectFit" /><view class="lw-empty-txt">商城还没有可抽的心意券</view><view class="ghost-btn" hover-class="tap-down" hover-stay-time="85" aria-role="button" bindtap="onClose">返回心意商城</view></view>
+        <view wx:else class="lw-stage">
+          <view class="lw-halo {{spinning ? 'is-spinning' : ''}}"></view>
+          <view class="lw-pointer-wrap {{spinning && !waiting ? 'is-ticking' : ''}}"><view class="lw-pointer"></view></view>
+          <view class="lw-rim {{spinning ? 'is-spinning' : ''}}">
+            <view wx:for="{{bulbs}}" wx:key="*this" class="lw-bulb {{index % 2 === 0 ? 'b-even' : 'b-odd'}}" style="transform:rotate({{item}}deg) translateY(-298rpx)"></view>
+            <view class="lw-wheel" style="background:{{wheelBg}};transform:rotate({{wheelDeg}}deg);transition:{{wheelTransition}}">
+              <view wx:for="{{slices}}" wx:key="id" class="lw-divider" style="transform:rotate({{item.startDeg}}deg)"></view>
+              <view wx:for="{{slices}}" wx:key="id" class="lw-slice-label {{winIndex === index ? 'is-win' : ''}} {{item.isPenalty ? 'is-penalty' : ''}} {{item.isGenerous ? 'is-generous' : ''}}" style="transform:rotate({{item.midDeg}}deg)">
+                <view class="lw-label-inner {{slices.length > 8 ? 'is-compact' : ''}}"><text class="lw-slice-name">{{item.shortTitle}}</text><image class="lw-slice-icon" src="{{item.iconUrl}}" mode="aspectFill" /></view>
+              </view>
+            </view>
+            <view class="lw-hub {{spinning ? 'is-spinning' : ''}} {{!spinning && (remain <= 0 || coins < price) ? 'is-disabled' : ''}}" aria-role="button" aria-label="{{spinning ? '正在抽奖' : '抽奖，每次 ' + price + ' 爱心币'}}" aria-disabled="{{spinning || remain <= 0 || coins < price}}" hover-class="{{spinning ? 'none' : 'tap-down'}}" hover-stay-time="85" bindtap="onSpinTap">
+              <view class="lw-hub-ring"></view><text class="lw-hub-main">{{waiting ? '准备中' : spinning ? '抽奖中' : 'GO'}}</text><text class="lw-hub-sub">{{waiting ? '请稍候' : spinning ? '好运来' : price + ' 币'}}</text>
+            </view>
+          </view>
+          <view class="lw-foot">
+            <view class="lw-tip" aria-live="polite">{{waiting ? '正在确认抽奖，请稍候…' : spinning ? '幸运指针转动中…' : (remain <= 0 ? '今日次数已用完，明天再来试试手气吧' : coins < price ? '还差 ' + (price - coins) + ' 个爱心币' : '点 GO 抽奖，也有可能送券或送币给 TA')}}</view>
+            <view class="lw-actions">
+              <view hover-class="tap-down" hover-stay-time="85" aria-role="button" aria-disabled="{{spinning}}" class="lw-config-btn {{spinning ? 'is-disabled' : ''}}" bindtap="onConfigTap">设置转盘</view>
+              <view hover-class="tap-down" hover-stay-time="85" aria-role="button" aria-disabled="{{spinning || remain <= 0 || coins < price}}" class="lw-spin-btn {{spinning ? 'is-pending' : (remain <= 0 || coins < price ? 'is-disabled' : '')}}" bindtap="onSpinTap">{{waiting ? '确认中…' : spinning ? '转盘转动中…' : (remain <= 0 ? '今日已抽完' : coins < price ? '余额不足' : '立即抽奖 · ' + price + ' 币')}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{resultItem}}" class="lw-result-mask" aria-role="dialog" aria-label="抽奖结果">
+        <view class="lw-confetti-layer" aria-hidden="true"><text wx:for="{{confetti}}" wx:key="id" class="lw-confetti" style="left:{{item.x}}%;top:{{item.y}}%;color:{{item.color}};font-size:{{item.size}}rpx;--dx:{{item.dx}}rpx;--dy:{{item.dy}}rpx;--rot:{{item.rot}}deg;animation-delay:{{item.delay}}ms">{{item.glyph}}</text></view>
+        <view class="lw-result-card {{resultItem.isPenalty ? 'is-penalty' : ''}} {{resultItem.isGenerous ? 'is-generous' : ''}}">
+          <view class="lw-result-rays"></view>
+          <view class="lw-result-badge">{{resultItem.isPenalty ? '惩罚触发 😈' : resultItem.isGenerous ? '慷慨大方 ✨' : '幸运降临 🐾'}}</view>
+          <view class="lw-result-icon-wrap"><image class="lw-result-icon" src="{{resultItem.iconUrl}}" mode="aspectFill" /></view>
+          <view class="lw-result-title">{{resultItem.isPenalty && resultItem.gifted ? '送给 TA「' + resultItem.gifted.title + '」' : resultItem.title}}</view>
+          <view wx:if="{{resultItem.effectText}}" class="lw-result-effect">{{resultItem.effectText}}</view>
+          <view class="lw-result-desc">{{resultItem.isPenalty && resultItem.gifted ? (resultItem.gifted.desc || '已随机赠送并放入 TA 的卡券包啦~') : (resultItem.desc || '已放入我的卡券，快找 TA 兑现吧~')}}</view>
+          <view class="lw-result-meta">{{resultItem.isGenerous ? ('TA 余额 +' + (resultItem.giftCoins || 30) + ' 爱心币') : ('价值 ' + resultItem.price + ' 爱心币 · ' + (resultItem.isPenalty ? '已随机赠予 TA' : '已入我的卡券'))}}</view>
+          <view class="lw-result-btns">
+            <view wx:if="{{remain > 0 && coins >= price}}" hover-class="tap-down" hover-stay-time="85" aria-role="button" class="lw-res-ghost" bindtap="onAgainTap">再抽 · {{price}} 币</view>
+            <view hover-class="tap-down" hover-stay-time="85" aria-role="button" class="lw-res-primary" bindtap="onDismissResult">{{resultItem.isPenalty ? '愿赌服输' : resultItem.isGenerous ? '大方送出' : '开心收下'}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</root-portal>

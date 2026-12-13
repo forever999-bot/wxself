@@ -1,0 +1,62 @@
+@import "../../utils/liquid.wxss";
+@import "../../utils/sticky-header.wxss";
+.content{--partner:#db8843;--partner-ink:#914716;--partner-grad:linear-gradient(140deg,#ffc47e,var(--partner))}
+.theme-sky .content{--partner:#32947c;--partner-ink:#186752;--partner-grad:linear-gradient(140deg,#8ae2c6,var(--partner))}
+.retry{margin-top:24rpx}.yesterday-card{background:var(--card-hero);border-radius:32rpx}
+.mark{width:48rpx;height:48rpx;margin-right:12rpx}.lead{margin:16rpx 0 22rpx;line-height:1.6;font-weight:550}
+.dialog{display:flex;gap:14rpx;margin-top:20rpx;align-items:flex-start}
+.speaker{display:flex;flex-direction:column;align-items:center;gap:8rpx;width:112rpx;flex:none}
+.portrait-wrap{position:relative;width:76rpx;height:76rpx}
+.portrait{width:76rpx;height:76rpx;flex:none;border-radius:50%;border:4rpx solid #fff;box-shadow:var(--shadow)}
+.cat-pin{position:absolute;right:-6rpx;bottom:-4rpx;width:30rpx;height:30rpx;border-radius:50%;background:#fff;box-shadow:0 2rpx 6rpx rgba(var(--shade),.15)}
+.mood-pill{padding:5rpx 8rpx;border-radius:20rpx;font-size:20rpx;font-weight:700;color:var(--accent-deep);background:var(--tinted);border:1rpx solid var(--border);max-width:108rpx;line-height:1.4;text-align:center;overflow-wrap:anywhere}
+.reply .mood-pill{color:var(--butter-ink);background:var(--butter-bg);border-color:var(--butter-border)}
+.speech{flex:1;min-width:0;border-radius:8rpx 30rpx 30rpx 30rpx;padding:18rpx 22rpx;background:var(--tinted);box-shadow:var(--edge)}
+.reply{flex-direction:row-reverse}.reply .speech{border-radius:30rpx 8rpx 30rpx 30rpx;background:var(--butter-bg);text-align:right}
+.identity{font-weight:700;font-size:27rpx;word-break:break-all}.accent{color:var(--accent-deep);font-weight:650;font-size:26rpx}
+.reply .accent,.twin:nth-child(2) .accent{color:var(--partner-ink)}
+.detail{font-size:26rpx;line-height:1.6;margin-top:8rpx}.fine{font-size:24rpx;color:var(--muted);line-height:1.55;margin-top:9rpx;font-weight:400}
+.note{margin-top:20rpx}.since{margin-top:8rpx}.totals{margin:22rpx 0;font-size:23rpx;color:var(--muted)}
+.number{color:var(--ink);font-family:var(--num-font);font-weight:700;font-size:48rpx;line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:-1rpx;margin-bottom:6rpx;text-shadow:0 2rpx 8rpx rgba(var(--shade),.1)}
+.right{text-align:right}.pair{width:154rpx;height:118rpx;flex-shrink:1}.split{margin-top:22rpx}
+.split,.track{height:16rpx;border-radius:20rpx;overflow:hidden;box-shadow:var(--inset)}
+.split,.side:last-child .fill{background:var(--partner-grad)}
+.fill{height:100%;background:var(--accent-grad);border-radius:inherit;animation:grow .4s ease-out;transform-origin:left}
+.side:nth-child(2) .fill{transform-origin:right}
+.moment{gap:20rpx;padding:18rpx 0 0}.stamp{width:94rpx;height:94rpx;flex:none}.event{flex:1;font-weight:650;font-size:27rpx}
+.elapsed{flex:none;font-size:24rpx;color:var(--accent-deep)}.elapsed text{font-family:var(--num-font);font-weight:700;font-size:36rpx;font-variant-numeric:tabular-nums;margin-right:5rpx}
+.twins{display:flex;gap:22rpx;text-align:center}.twin{flex:1;min-width:0;line-height:1.6}.twin .portrait{width:92rpx;height:92rpx}
+.comparison{margin:30rpx 0}.scale{margin-top:18rpx;gap:12rpx;font-size:23rpx}.axis{order:1;width:112rpx;text-align:center;color:var(--muted)}
+.side{flex:1;gap:10rpx;font-weight:650}.side:last-child{order:2;flex-direction:row-reverse}.side text{min-width:60rpx;text-align:center}
+.track{flex:1;background:var(--border);height:13rpx;display:flex;justify-content:flex-end}.side:last-child .track{justify-content:flex-start}
+.analysis{padding-top:24rpx;margin-top:24rpx;border-top:2rpx dashed var(--border)}
+.tags{display:flex;flex-wrap:wrap;gap:10rpx;margin:14rpx 0}.tags text{background:var(--pill-bg);padding:6rpx 16rpx;border-radius:22rpx;color:var(--accent-deep);font-size:23rpx}
+.phrase{margin-top:16rpx;gap:20rpx;font-size:26rpx;word-break:break-all}.phrase .muted{flex:none}
+.sync-meta{text-align:right;flex-shrink:0}.sync-time{font-size:23rpx;color:var(--muted);margin-top:2rpx}
+.tabs{position:relative;margin-bottom:var(--gap);border-radius:60rpx;touch-action:pan-y}
+.tab{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;min-height:88rpx;color:var(--muted);font-size:26rpx;text-align:center}
+.tab-label{max-width:100%;padding:0 4rpx;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lens{position:absolute;left:0;top:0;height:100%;pointer-events:none;z-index:1}
+.lens,.tab-reflection{transition:transform .22s cubic-bezier(.22,.78,.25,1)}
+.tab-glass{inset:4rpx}
+
+.tab-zoom{position:absolute;inset:-4rpx;transition:inset .27s cubic-bezier(.22,.9,.32,1.28),transform .27s cubic-bezier(.22,.9,.32,1.28)}
+.tab-reflection{display:flex;height:100%}.tab-reflection .tab{color:var(--accent-deep);font-weight:700}
+.tabs.pressed .tab-glass{inset:-9rpx -10rpx}
+.tabs.pressed .tab-zoom{inset:9rpx 10rpx;transform:scale(1.16)}
+.tabs.dragging .lens,.tabs.dragging .tab-reflection{transition:none}
+.section-window{margin:0 calc(0px - var(--gutter));overflow:hidden}
+.section-track{display:flex;align-items:flex-start;transition:transform .22s cubic-bezier(.22,.78,.25,1)}
+.section-track.tracking{transition:none}.section-track.tracking .section-page.inactive{height:auto}
+.section-page{flex:0 0 100%;box-sizing:border-box;min-width:0;padding:0 var(--gutter)}
+.section-page.inactive{height:0;pointer-events:none}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.section-track,.lens,.tab-glass,.tab-zoom,.tab-reflection{transition:none}.fill{animation:none}.tabs.pressed .tab-glass{inset:4rpx}.tabs.pressed .tab-zoom{inset:-4rpx;transform:none}}
+
+/* Elastic glass: the selected pane stays on its rail while the glass stretches. */
+.tabs .lens,.tab-reflection{transition:transform .34s cubic-bezier(.18,1.46,.39,1)}
+
+.tabs.dragging .lens,.tabs.dragging .tab-reflection{transition:none}
+
+@media (prefers-reduced-motion:reduce){.tabs .lens,.tab-reflection,.tabs .tab-glass,.tabs.dragging .tab-glass{transition:none!important}.tabs .tab-glass{transform:none!important}}
+

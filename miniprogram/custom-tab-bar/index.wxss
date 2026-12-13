@@ -1,0 +1,41 @@
+@import "../utils/liquid.wxss";
+.viewport{height:100vh;overflow:hidden}
+.pages{display:flex;width:100%;height:100%;will-change:transform}
+.module{flex:0 0 100%;min-width:0;height:100vh;overflow:hidden;position:relative;isolation:isolate}
+.module.departing{z-index:1;pointer-events:none;animation:moduleFade .2s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes moduleFade{from{opacity:1}to{opacity:0;visibility:hidden}}
+.pages.direct,.pages.tracking,.dragging .slider,.dragging .reflection{transition:none}
+@media (prefers-reduced-motion:reduce){.module.departing{animation:none;visibility:hidden}}
+.tabbar-wrap{position:fixed;left:34rpx;right:34rpx;bottom:calc(14rpx + env(safe-area-inset-bottom));z-index:500;padding:9rpx;border-radius:60rpx;border:2rpx solid rgba(255,255,255,.94);-webkit-backdrop-filter:blur(9px) saturate(150%);backdrop-filter:blur(9px) saturate(150%);--accent-ink:#992347}
+.tabbar-wrap.theme-sky{--accent-ink:#165e7c}
+.dock-shade{position:fixed;z-index:499;bottom:0;left:0;right:0;height:calc(148rpx + env(safe-area-inset-bottom));background:linear-gradient(transparent,#fffaf63d 64%,#fffaf6bf);pointer-events:none}
+.dock-shade.theme-sky{background:linear-gradient(transparent,#f3f9fa3d 64%,#f3f9fabf)}
+.tabbar-inner,.reflection{position:relative;display:flex}
+.tab-item{min-width:0;flex:1;height:94rpx;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#513c47}
+.theme-sky .tab-item{color:#476372}
+.tab-item:focus{outline:3rpx solid var(--accent-ink);outline-offset:-4rpx;border-radius:52rpx}
+.icon-box{position:relative;width:50rpx;height:50rpx}
+.tab-img{width:100%;height:100%;border-radius:12rpx}
+.tab-label{max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:22rpx;line-height:30rpx;font-weight:600}
+.slider{position:absolute;left:0;top:0;height:100%;pointer-events:none}
+.pages,.slider,.reflection{transition:transform .22s cubic-bezier(.22,.78,.25,1)}
+.lens{inset:0 3rpx}
+
+.zoom{position:absolute;inset:0 -3rpx;transition:inset .27s cubic-bezier(.22,.9,.32,1.28),transform .27s cubic-bezier(.22,.9,.32,1.28)}
+.reflection .tab-item{color:var(--accent-ink)}
+.reflection .tab-label{font-weight:700}
+.reflection .icon-box{transform:translateY(-2rpx) scale(1.08)}
+.reflection .icon-box.pop{animation:tabPop .38s cubic-bezier(.22,1.35,.36,1)}
+@keyframes tabPop{0%{transform:translateY(-2rpx) scale(.86)}45%{transform:translateY(-7rpx) scale(1.22) rotate(-6deg)}72%{transform:translateY(-1rpx) scale(1.04) rotate(3deg)}100%{transform:translateY(-2rpx) scale(1.08) rotate(0)}}
+.pressed .lens{inset:-17rpx -14rpx}
+.pressed .zoom{inset:17rpx 14rpx;transform:scale(1.16)}
+.badge{position:absolute;top:-6rpx;left:39rpx;min-width:28rpx;height:28rpx;padding:0 5rpx;box-sizing:border-box;border-radius:20rpx;background:#c72d59;color:#fff;font-size:18rpx;line-height:28rpx;text-align:center;box-shadow:0 0 0 3rpx white}
+@media (prefers-reduced-motion:reduce){.pages,.slider,.reflection,.lens,.zoom{transition:none}.pressed .lens{inset:0 3rpx}.pressed .zoom{inset:0 -3rpx;transform:none}.reflection .icon-box.pop{animation:none}}
+
+/* Elastic glass: the selected pane stays on its rail while the glass stretches. */
+.slider,.reflection{transition:transform .34s cubic-bezier(.18,1.46,.39,1)}
+
+.tabbar-inner.dragging .slider,.tabbar-inner.dragging .reflection{transition:none}
+
+@media (prefers-reduced-motion:reduce){.slider,.reflection,.lens,.tabbar-inner.dragging .lens{transition:none!important}.lens{transform:none!important}}
+

@@ -1,0 +1,85 @@
+<import src="../../utils/sticky-header.wxml" />
+<wxs module="header" src="../../utils/sticky-header.wxs" />
+<view class="page-wrap sticky-panel wall-home {{themeClass}} {{closing ? 'closing' : ''}}">
+  <include src="../../utils/wallpaper.wxml" />
+  <view class="stage {{motion}}" geometry="{{geometry}}" change:geometry="{{header.resize}}" done="{{refreshDone}}" change:done="{{header.done}}">
+  <scroll-view class="reader" scroll-y enhanced bounces="{{false}}" show-scrollbar="{{false}}" data-disabled="{{showAnnivModal || showMemoryModal || closing}}" bindscroll="{{header.scroll}}"
+    bindtouchstart="{{header.start}}" bindtouchmove="{{header.move}}" bindtouchend="{{header.end}}" bindtouchcancel="{{header.cancel}}">
+  <view class="paper" style="min-height:calc(100vh + {{geometry.range}}px)">
+  <template is="sticky-cover" data="{{waiting: !home, geometry: geometry, banner: home.themeConfig.bannerImg || defaultBanner, wide: !home.themeConfig.bannerImg || home.themeConfig.bannerImg === defaultBanner, avatars: avatars, caption: togetherDays ? '在一起 ' + togetherDays + ' 天' : '我们的纪念日'}}" />
+  <view class="feature-row" hover-class="tap-down" aria-role="button" bindtap="onTapNextAnniv" wx:if="{{home}}">
+    <image class="feature-icon {{annivCardImg || nextAnniv ? '' : 'felt-icon'}}" src="{{annivCardImg || (nextAnniv && nextAnniv.coverUrl) || '/images/felt/calendar.png'}}" mode="aspectFill" />
+    <view class="feature-copy">
+      <view class="feature-title">{{nextAnniv ? nextAnniv.title : '下一次纪念日'}}</view>
+      <view class="feature-sub">{{nextAnniv ? nextAnniv.meta.shortDate + ' · ' + nextAnniv.meta.label : '选个特别的日子'}}</view>
+    </view>
+    <view class="feature-action">{{nextAnniv ? '编辑' : '添加'}}</view>
+  </view>
+  <view class="content">
+    <include src="../panel-state.wxml" />
+    <block wx:if="{{home}}">
+    <view hover-class="card-down" hover-stay-time="85" class="story-card memory-entry" aria-role="button" bindtap="openMemoryModal">
+      <image class="memory-cover" src="{{(memories.length && memories[0].photo) || '/images/plush/room.jpg'}}" mode="aspectFill" />
+      <image wx:if="{{catCoupleImg || !memories[0].photo}}" class="feature-icon memory-sticker" src="{{catCoupleImg || '/images/felt/camera.png'}}" mode="aspectFit" />
+      <view class="feature-copy">
+        <view class="feature-title">本周回忆</view>
+        <view class="feature-sub">{{memories.length ? memories.length + ' 条 · ' + memories[0].title : '记下这周的小事'}}</view>
+      </view>
+      <view class="feature-action">{{memories.length ? '查看' : '记录'}}</view>
+    </view>
+    <view class="card anniv-list">
+      <view class="row-between list-head">
+        <view class="section-title">我们的纪念日</view>
+        <view hover-class="tap-down" hover-stay-time="85" class="pill-btn" bindtap="openAnnivModal">添加</view>
+      </view>
+      <view wx:if="{{!annivList.length}}" class="anniv-empty row" hover-class="tap-down" bindtap="openAnnivModal">
+        <image class="anniv-cover" src="/images/felt/bouquet.png" mode="aspectFit" />
+        <view><view class="anniv-name">想一起记住哪一天？</view><view class="muted">第一次约会，或下一次旅行</view></view>
+      </view>
+      <view wx:for="{{annivList}}" wx:key="id" hover-class="card-down" hover-stay-time="85" class="anniv-item {{leavingId === item.id ? 'leaving' : ''}} row" data-id="{{item.id}}" data-title="{{item.title}}" bindtap="onTapAnniv" catchlongpress="onLongPressAnniv">
+        <image class="anniv-cover" src="{{item.coverUrl}}" mode="aspectFit" />
+        <view class="anniv-body row-between">
+          <view class="anniv-info"><view class="anniv-name">{{item.title}}</view><view class="muted">{{item.meta.shortDate}}</view></view>
+          <view class="anniv-days"><text wx:if="{{item.meta.isToday}}" class="anniv-num" style="font-size:34rpx">今天</text><block wx:else><text class="anniv-num">{{item.meta.absDays}}</text><text class="anniv-unit">{{item.meta.unit}}</text></block></view>
+        </view>
+      </view>
+    </view>
+    </block>
+  </view>
+  </view>
+  </scroll-view>
+  <template is="sticky-chrome" data="{{geometry: geometry, banner: home.themeConfig.bannerImg || defaultBanner, pageTitle: pageTitle}}" />
+  <include src="../../utils/pull.wxml" />
+  </view>
+  <include src="../../utils/particles.wxml" />
+</view>
+<bottom-sheet locked="{{busy || pickingPhoto}}" theme="{{themeClass}}" wx:if="{{showAnnivModal}}" title="{{annivForm.id ? '管理纪念日' : '添加纪念日'}}" closing="{{closing}}" bind:close="closeModals">
+  <view class="field"><text class="field-label">纪念日名称</text><input disabled="{{busy}}" class="field-input" value="{{annivForm.title}}" data-path="annivForm.title" bindinput="onField" confirm-type="done" bindconfirm="submitAnniv" placeholder="例如：在一起一周年" /></view>
+  <view class="field"><text class="field-label">日期</text><picker disabled="{{busy}}" bindtap="haptic" mode="date" value="{{annivForm.date}}" data-path="annivForm.date" bindchange="onField"><view class="field-input">{{annivForm.date}}</view></picker></view>
+  <view class="field"><text class="field-label">纪念日插图</text>
+    <view class="row cover-opts">
+      <view wx:for="{{annivCovers}}" wx:key="key" hover-class="tap-down" hover-stay-time="85" class="cover-choice row {{item.key === 'annivSunset' ? 'letter' : ''}} {{annivForm.cover === item.key ? 'cover-on' : ''}}" data-cover="{{item.key}}" bindtap="pickAnnivCover"><image class="cover-thumb" src="{{item.src}}" mode="aspectFit" />{{item.name}}</view>
+    </view>
+  </view>
+  <view wx:if="{{annivForm.id}}" class="edit-actions">
+    <view hover-class="tap-down" hover-stay-time="85" class="danger-btn {{busy ? 'is-busy' : ''}}" bindtap="deleteEditAnniv">{{busyAction === 'delete' ? '删除中…' : '删除'}}</view>
+    <view hover-class="tap-down" hover-stay-time="85" class="primary-btn flex-1 {{busy ? 'is-busy' : !annivReady ? 'disabled' : ''}}" aria-role="button" aria-disabled="{{busy || !annivReady}}" bindtap="submitAnniv">{{busyAction === 'anniversary' ? '保存中…' : '保存修改'}}</view>
+  </view>
+  <view wx:else hover-class="tap-down" hover-stay-time="85" class="primary-btn full-btn {{busy ? 'is-busy' : !annivReady ? 'disabled' : ''}}" aria-role="button" aria-disabled="{{busy || !annivReady}}" bindtap="submitAnniv">{{busyAction === 'anniversary' ? '保存中…' : '保存纪念日'}}</view>
+</bottom-sheet>
+<bottom-sheet locked="{{busy || pickingPhoto}}" theme="{{themeClass}}" wx:if="{{showMemoryModal}}" title="本周回忆" closing="{{closing}}" bind:close="closeModals">
+  <view class="field"><view class="row-between field-label"><text>回忆标题</text><text>{{memoryForm.title.length}} / 20</text></view><input disabled="{{busy}}" class="field-input" value="{{memoryForm.title}}" data-path="memoryForm.title" bindinput="onField" maxlength="20" placeholder="给这条回忆起个标题" /></view>
+  <view class="field"><textarea disabled="{{busy}}" class="field-textarea" value="{{memoryForm.content}}" data-path="memoryForm.content" bindinput="onField" placeholder="写下当时的心情或细节（选填）" /></view>
+  <view class="row gap-12" style="margin-bottom:18rpx">
+    <view hover-class="tap-down" hover-stay-time="85" class="ghost-btn {{busy || pickingPhoto ? 'is-busy' : ''}}" bindtap="chooseMemoryPhoto">{{pickingPhoto ? '正在添加照片…' : memoryForm.photo ? '更换配图' : '＋ 添加照片'}}</view>
+    <view wx:if="{{memoryForm.photo}}" hover-class="tap-down" hover-stay-time="85" class="ghost-btn {{busy || pickingPhoto ? 'is-busy' : ''}}" bindtap="clearMemoryPhoto">移除</view>
+  </view>
+  <image wx:if="{{memoryForm.photo}}" hover-class="tap-down" hover-stay-time="85" class="mem-photo" style="margin:0 0 18rpx" src="{{memoryForm.photo}}" mode="aspectFill" data-url="{{memoryForm.photo}}" bindtap="previewMemoryPhoto" />
+  <view hover-class="tap-down" hover-stay-time="85" class="primary-btn full-btn {{busy || pickingPhoto ? 'is-busy' : !memoryReady ? 'disabled' : ''}}" aria-role="button" aria-disabled="{{busy || pickingPhoto || !memoryReady}}" bindtap="submitMemory">{{busyAction === 'memory' ? '发布中…' : '发布回忆'}}</view>
+  <view wx:if="{{memories.length}}" class="row-between mem-list-head"><text class="muted">已记录 {{memories.length}} 条</text><text class="muted">长按回忆可删除</text></view>
+  <view wx:for="{{memories}}" wx:key="id" class="mem-card {{leavingId === item.id ? 'leaving' : ''}}" data-id="{{item.id}}" data-title="{{item.title}}" catchlongpress="onLongPressMemory">
+    <view class="row-between"><text class="mem-card-title">{{item.title}}</text><text class="muted mem-date">{{item.date}}</text></view>
+    <view wx:if="{{item.content}}" class="mem-card-desc">{{item.content}}</view>
+    <image wx:if="{{item.photo}}" hover-class="tap-down" hover-stay-time="85" class="mem-photo" src="{{item.photo}}" mode="aspectFill" data-url="{{item.photo}}" bindtap="previewMemoryPhoto" />
+  </view>
+</bottom-sheet>

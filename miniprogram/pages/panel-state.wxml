@@ -1,0 +1,16 @@
+<view wx:if="{{!home}}" class="card empty-tip load-state">
+  <block wx:if="{{loadFailed && !retrying}}">
+    <image class="empty-cat" src="/images/felt/offline.png" mode="aspectFit" />
+    <view class="empty-title">暂时没能连接小窝</view>
+    <view>检查网络后再试一次</view>
+    <view class="primary-btn" aria-role="button" hover-class="tap-down" hover-stay-time="85" bindtap="retryLoad">重新加载</view>
+  </block>
+  <block wx:else>
+    <view class="load-state-dot" aria-hidden="true"></view>
+    <view>正在加载{{pageTitle}}…</view>
+  </block>
+</view>
+<view wx:elif="{{loadFailed}}" class="card row-between load-warning">
+  <text class="muted">暂时无法同步，显示上次的内容</text>
+  <view class="pill-btn {{retrying ? 'is-busy' : ''}}" aria-role="button" aria-disabled="{{retrying}}" hover-class="tap-down" hover-stay-time="85" bindtap="retryLoad">{{retrying ? '同步中…' : '重试'}}</view>
+</view>

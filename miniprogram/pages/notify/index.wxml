@@ -1,0 +1,57 @@
+<import src="../../utils/sticky-header.wxml" />
+<wxs module="header" src="../../utils/sticky-header.wxs" />
+<wxs module="g" src="../../utils/gesture.wxs" />
+<view class="page-wrap sticky-panel wall-notify {{themeClass}} {{closing ? 'closing' : ''}}" reset="{{swipeReset}}" change:reset="{{g.wReset}}" bindtap="closeSwipe">
+  <include src="../../utils/wallpaper.wxml" />
+  <view class="stage {{motion}}" geometry="{{geometry}}" change:geometry="{{header.resize}}" done="{{refreshDone}}" change:done="{{header.done}}">
+  <scroll-view class="reader" scroll-y enhanced bounces="{{false}}" show-scrollbar="{{false}}" data-disabled="{{selectMode || busy}}" data-swipe="{{openId}}" bindscroll="{{header.scroll}}"
+  bindtouchstart="{{header.start}}" bindtouchmove="{{header.move}}" bindtouchend="{{header.end}}" bindtouchcancel="{{header.cancel}}">
+  <view class="paper" style="min-height:calc(100vh + {{geometry.range}}px)">
+  <template is="sticky-cover" data="{{waiting: !home, geometry: geometry, banner: '/images/plush/notify-cover.jpg', caption: !home ? '和 TA 的互动记录' : unreadCount ? unreadCount + ' 条未读动态' : '动态都已看啦'}}" />
+  <view wx:if="{{home}}" class="feature-row">
+    <image class="feature-icon felt-icon" src="/images/felt/mailbox.png" mode="aspectFit" />
+    <view class="feature-copy">
+      <view class="feature-title">{{selectMode ? '已选 ' + selectedCount + ' 条' : '互动动态'}}</view>
+      <view class="feature-sub">共 {{list.length}} 条记录</view>
+    </view>
+    <view wx:if="{{!selectMode}}" hover-class="tap-down" class="feature-action {{!unreadCount ? 'disabled' : ''}} {{busy ? 'is-busy' : ''}}" aria-role="button" aria-disabled="{{!unreadCount || busy}}" catchtap="markAllRead">{{unreadCount ? '全部标为已读' : '全部已读'}}</view>
+    <view wx:else hover-class="tap-down" class="feature-action {{busy ? 'is-busy' : ''}}" catchtap="exitSelectMode">取消</view>
+  </view>
+  <view class="content">
+    <include src="../panel-state.wxml" />
+    <block wx:if="{{home}}">
+    <view wx:if="{{home && !list.length}}" class="card empty-tip empty-row"><image mode="aspectFit" class="empty-cat" src="/images/felt/letter.png" /><view class="empty-copy"><view class="empty-title">还没有互动动态</view>给 TA 送一张心意券吧<view><view hover-class="tap-down" hover-stay-time="85" class="primary-btn" bindtap="openWallet">去小金库</view></view></view></view>
+    <view wx:for="{{list}}" wx:key="id" class="swipe-item {{leavingId === item.id ? 'leaving' : ''}} {{selectMode ? 'is-select' : ''}}"
+      data-id="{{item.id}}" data-idx="{{index}}" data-w="{{geometry.cardWidth}}" data-del="68" data-disabled="{{selectMode || busy ? 1 : ''}}"
+      bindtouchstart="{{g.wStart}}" bindtouchmove="{{g.wMove}}" bindtouchend="{{g.wEnd}}" bindtouchcancel="{{g.wCancel}}">
+      <view class="swipe-track">
+        <view hover-class="card-down" hover-stay-time="85" class="card notify-card {{item.isForMe ? 'incoming' : 'outgoing'}} {{item.isForMe && !item.read ? 'unread' : ''}} {{selectMode && selectedMap[item.id] ? 'selected' : ''}}" data-id="{{item.id}}" catchtap="onTapNotify" catchlongpress="onLongPressNotify">
+          <view class="row-between n-head">
+            <view class="row n-main">
+              <view wx:if="{{selectMode}}" class="sel-check {{selectedMap[item.id] ? 'checked' : ''}}">{{selectedMap[item.id] ? '✓' : ''}}</view>
+              <view class="n-icon"><image class="n-icon-img" src="{{item.iconUrl}}" mode="aspectFit" /></view>
+              <view class="n-meta"><view class="n-title">{{item.title}}</view><view class="muted">{{item.isForMe ? 'TA → 我' : '我 → TA'}} · {{item.time}}</view></view>
+            </view>
+            <view wx:if="{{item.isForMe && !item.read}}" class="red-dot"></view>
+          </view>
+          <view wx:if="{{item.status}}" class="state {{item.canConfirm || item.canAcceptBomb || item.canAcceptEmoji ? 'todo' : ''}}">{{item.status}}</view>
+          <view wx:if="{{item.content}}" class="n-content">{{item.content}}</view>
+          <view wx:if="{{!selectMode && item.canConfirm}}" class="confirm-row"><view hover-class="tap-down" hover-stay-time="85" class="primary-btn mini-btn {{busy ? 'is-busy' : ''}}" data-id="{{item.id}}" data-coupon-id="{{item.couponId}}" catchtap="onConfirmCoupon">{{busyAction === item.couponId ? '核销中…' : '确认核销这张券'}}</view></view>
+          <view wx:if="{{!selectMode && item.canAcceptBomb}}" class="confirm-row"><view hover-class="tap-down" hover-stay-time="85" class="primary-btn mini-btn {{busy ? 'is-busy' : ''}}" data-id="{{item.id}}" data-game="bomb" catchtap="onAcceptGame">{{busyAction === item.id ? '进入中…' : '接受邀请并进入'}}</view></view>
+          <view wx:if="{{!selectMode && item.canAcceptEmoji}}" class="confirm-row"><view hover-class="tap-down" hover-stay-time="85" class="primary-btn mini-btn {{busy ? 'is-busy' : ''}}" data-id="{{item.id}}" data-game="emoji" catchtap="onAcceptGame">{{busyAction === item.id ? '进入中…' : '接受邀请并进入'}}</view></view>
+        </view>
+      </view>
+      <view wx:if="{{!selectMode}}" class="swipe-del" aria-role="button" aria-label="删除消息" aria-hidden="{{openId !== item.id}}" data-id="{{item.id}}" catchtap="onDeleteNotify"><view class="trash"><view class="trash-body"></view></view></view>
+    </view>
+    </block>
+  </view>
+  </view>
+  </scroll-view>
+  <template is="sticky-chrome" data="{{geometry: geometry, banner: '/images/plush/notify-cover.jpg', pageTitle: pageTitle}}" />
+  <include src="../../utils/pull.wxml" />
+  </view>
+</view>
+<view wx:if="{{selectMode}}" class="select-bar {{themeClass}}">
+  <view hover-class="tap-down" hover-stay-time="85" class="ghost-btn select-all-btn {{busy ? 'is-busy' : ''}}" catchtap="onToggleSelectAll">{{allSelected ? '取消全选' : '全选'}}</view>
+  <view hover-class="tap-down" hover-stay-time="85" class="select-del-btn {{!selectedCount ? 'disabled' : ''}} {{busy ? 'is-busy' : ''}}" aria-role="button" aria-disabled="{{!selectedCount || busy}}" catchtap="onBatchDelete">{{busy ? '删除中…' : ('删除' + (selectedCount ? ' (' + selectedCount + ')' : ''))}}</view>
+</view>

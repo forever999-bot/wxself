@@ -1,0 +1,18 @@
+<root-portal>
+  <view class="modal-mask {{theme}} {{closing ? 'is-closing' : ''}} {{locked ? 'is-locked' : ''}}">
+    <view class="sheet-dimmer" aria-hidden="true" catchtap="dismiss" catchtouchmove="block"></view>
+    <view aria-role="dialog" aria-label="{{title}}" class="modal-sheet {{dragging ? 'is-dragging' : ''}}"
+      style="--pull-y:{{offset}}px;--shine:{{shine}}%;--stretch:{{stretch}};"
+      bindtouchend="endDrag" bindtouchcancel="resetDrag">
+      <view class="sheet-grip" data-grip="true" bindtouchstart="startDrag" catchtouchmove="moveDrag">
+        <view class="modal-head">
+          <text class="modal-title">{{title}}</text>
+          <view class="modal-close" aria-role="button" aria-label="{{locked ? '处理中，暂时无法关闭' : '关闭'}}" aria-disabled="{{locked || closing}}" hover-class="{{locked || closing ? 'none' : 'tap-down'}}" hover-stay-time="85" catchtouchstart="block" catchtap="dismiss">×</view>
+        </view>
+      </view>
+      <view class="sheet-scroll" bindtouchstart="startDrag" bindtouchmove="moveDrag">
+        <view class="sheet-content"><slot /></view>
+      </view>
+    </view>
+  </view>
+</root-portal>

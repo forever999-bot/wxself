@@ -1,0 +1,26 @@
+<view class="hero {{scene === 'home' ? 'bedroom' : 'compact'}} {{home.themeConfig.theme === 'sky-mint' ? 'sky' : ''}}" style="padding-top:{{statusBarHeight}}px">
+  <image wx:if="{{scene === 'home' || bannerSrc !== defaultBanner}}" class="photo" src="{{bannerSrc}}" mode="aspectFill" />
+  <view class="veil {{bannerSrc !== defaultBanner ? 'custom' : ''}}"></view>
+  <view class="title-row">
+    <view wx:if="{{showBack}}" class="back-btn" bindtap="onGoBack" aria-role="button" aria-label="返回" hover-class="hero-press" hover-stay-time="85">‹</view>
+    <view wx:else class="kit"><view class="tail"></view><view class="face"><view class="eyes"></view></view></view>
+    <text class="title">{{title}}</text>
+    <view wx:if="{{showMineEntry}}" class="mine" bindtap="onOpenMine" aria-role="button" aria-label="打开小窝设置" hover-class="hero-press" hover-stay-time="85"><image class="mine-icon" src="/images/plush/heart1.png" />小窝</view>
+  </view>
+  <view wx:if="{{scene === 'home'}}" class="couple">
+    <view class="avatars">
+      <image class="avatar" src="{{meAvatar}}" mode="aspectFill" />
+      <text class="link">♥</text>
+      <image class="avatar partner" src="{{taAvatar}}" mode="aspectFill" />
+    </view>
+    <view class="duration">在一起<view class="days"><text class="number {{togetherDays > 9999 ? 'long' : ''}}">{{togetherDays}}</text>天</view></view>
+  </view>
+  <view wx:else class="compact-bar">
+    <view class="sub-chip">{{subtitle || ('在一起 ' + togetherDays + ' 天')}}</view>
+    <block wx:if="{{scene === 'dream'}}">
+      <image class="scene moving-cat" src="/images/plush/dream.gif" mode="aspectFit" />
+      <image class="scene still-cat" src="/images/plush/notify.png" mode="aspectFit" />
+    </block>
+    <image wx:else class="scene" src="/images/plush/{{scene === 'wallet' ? 'pair' : scene}}.png" mode="aspectFit" />
+  </view>
+</view>

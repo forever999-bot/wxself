@@ -1,0 +1,30 @@
+# Windows
+[Dd]esktop.ini
+Thumbs.db
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+
+# Node.js
+node_modules/
+
+/scripts/chatlab-sync.config.json
+/scripts/chatlabData.js
+/miniprogram/utils/chatlabData.js
+/cloudfunctions/coupleService/chatlab.secret.json
+
+# Local settings and exports
+project.private.config.json
+.env
+.env.*
+*.pem
+*.key
+/sourcemap.zip
+/PROJECT_HANDOFF.md
+/Youme-*preview.*
+/cat_assets/before-wallpaper/

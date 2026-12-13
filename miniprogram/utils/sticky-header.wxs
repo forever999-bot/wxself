@@ -1,0 +1,89 @@
+var refresh = require('./pull.wxs')
+function paint(owner, s) {
+  var off = s.visual || 0, pull = s.pull || 0
+  if (off === s.offset && pull === s.drawnPull) return
+  if (!s.cover) {
+    s.cover = owner.selectComponent('.cover'); s.room = owner.selectComponent('.room')
+    s.shade = owner.selectComponent('.shade'); s.caption = owner.selectComponent('.caption')
+    s.navGlass = owner.selectComponent('.glass'); s.glint = owner.selectComponent('.glass-glint')
+    s.title = owner.selectComponent('.headline'); s.paper = owner.selectComponent('.paper')
+  }
+  var p = off / s.range, sc = 1 + pull / s.range
+  if (pull !== s.drawnPull) {
+    s.paper.setStyle({ transform: pull ? 'translate3d(0,' + pull + 'px,0)' : 'none' })
+    s.cover.setStyle({ transform: pull ? 'scaleY(' + sc + ')' : 'none' })
+    s.caption.setStyle({ transform: 'scaleY(' + (1 / sc) + ')' })
+    s.drawnPull = pull
+  }
+  if (off !== s.offset) {
+    s.cover.setStyle({ opacity: '' + Math.min(1, (1 - p) * 4) })
+    if (s.folded !== (p > 0.92)) {
+      s.folded = p > 0.92
+      if (s.folded) s.paper.addClass('folded')
+      else s.paper.removeClass('folded')
+    }
+    s.shade.setStyle({ opacity: '' + p * 0.52 }); s.navGlass.setStyle({ opacity: '' + p })
+    s.glint.setStyle({ transform: 'translate3d(' + (p * 180 - 100) + '%,0,0)' })
+    if (p <= 0.5 || !s.offset || s.offset <= s.range / 2) s.caption.setStyle({ opacity: '' + Math.max(0, 1 - 2 * p) })
+    if (s.compact !== (p > 0.73)) { s.compact = p > 0.73; if (s.compact) s.title.addClass('compact'); else s.title.removeClass('compact') }
+    s.offset = off
+  }
+  var parallax = Math.max(0, off - s.coverTop) * 0.5
+  s.room.setStyle({ transform: 'translate3d(0,' + parallax + 'px,0)' + (pull ? ' scaleX(' + sc + ')' : '') })
+  s.title.setStyle({ transform: 'translate3d(' + (s.titleX + (s.center - s.titleX) * p) + 'px,' + (pull - p * s.travel) + 'px,0) scale(' + (1 - 0.5 * p) + ') translate(' + (-50 * p) + '%,-50%)' })
+}
+function resize(v, o, owner) {
+  var s = owner.getState()
+  s.range = v.range; s.coverTop = v.coverTop || 0; s.center = v.center
+  s.titleX = v.gutter * 2 || 20; s.travel = v.travel
+  s.visual = Math.min(s.top || 0, s.range); s.offset = s.drawnPull = -1
+  if (s.cover) paint(owner, s)
+}
+function schedule(owner, s) {
+  if (s.pending) return
+  s.pending = true
+  owner.requestAnimationFrame(function frame() {
+    var now = getDate().getTime(), target = Math.min(s.top, s.range), delta = target - s.visual
+    if (delta) { var dt = Math.max(1, Math.min(32, now - (s.ft || 0))); s.visual = Math.abs(delta) < 0.5 || s.pull ? target : target - delta * Math.exp(-dt / 9); paint(owner, s) }
+    s.ft = now
+    var settling = !s.touch && s.top > 0 && s.top < s.range
+    if (settling && now - s.lastScroll >= 72) { owner.callMethod('snapDetail', { offset: s.top, speed: s.speed || 0 }); s.speed = 0; settling = false }
+    if (s.visual !== target || settling) owner.requestAnimationFrame(frame); else s.pending = false
+  })
+}
+function scroll(e, owner) {
+  var s = owner.getState(), top = e.detail.scrollTop
+  if (e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.swipe) owner.callMethod('onPageScroll', {})
+  if (!s.range) { s.top = Math.max(0, top); return; }
+  s.top = top < 1 ? 0 : (Math.abs(top - s.range) < 1 ? s.range : top)
+  if (!s.top || s.top >= s.range) s.speed = 0
+  if (s.top >= s.range && s.visual === s.range) return
+  if (!s.touch) s.lastScroll = getDate().getTime()
+  schedule(owner, s)
+}
+function start(e, owner) {
+  var s = owner.getState(), pt = e.touches[0]
+  if (e.touches.length !== 1) return finish(e, owner, true);
+  if (!s.range || (e.currentTarget.dataset && e.currentTarget.dataset.disabled)) return;
+  s.speed = 0; s.touch = { x: pt.clientX, y: pt.clientY, last: pt.clientY, time: e.timeStamp, top: s.top || 0 }
+}
+function move(e, owner) {
+  var s = owner.getState(), t = s.touch
+  if (!t) return;
+  if (e.currentTarget.dataset && e.currentTarget.dataset.disabled) return finish(e, owner, true);
+  if (e.touches.length !== 1) return finish(e, owner, true)
+  var pt = e.touches[0], dy = pt.clientY - t.y, dx = Math.abs(pt.clientX - t.x)
+  if (!t.axis && Math.max(dx, Math.abs(dy)) > 5) t.axis = Math.abs(dy) > dx ? 'y' : 'x'
+  if (t.axis !== 'y') return
+  var dt = e.timeStamp - t.time
+  if (dt > 0) { var v = (t.last - pt.clientY) / dt; t.vel = dt > 80 ? v : 0.65 * v + 0.35 * (t.vel || 0); t.time = e.timeStamp; t.last = pt.clientY }
+  if (!s.pull && (s.top || dy <= t.top)) return
+  refresh.drag(owner, s, s.top ? 0 : Math.max(0, dy - t.top), paint)
+}
+function finish(e, owner, cancel) {
+  var s = owner.getState(), t = s.touch
+  s.touch = null; s.speed = !cancel && t && e.timeStamp - t.time < 90 ? (t.vel || 0) : 0
+  refresh.release(owner, s, cancel || !t || s.top > 0, paint)
+  if (s.top > 0 && s.top < s.range) { s.lastScroll = getDate().getTime(); schedule(owner, s) }
+}
+module.exports = { done: function(v, o, w) { if (v) refresh.complete(w, paint) }, resize: resize, scroll: scroll, start: start, move: move, end: function(e, w) { finish(e, w, false) }, cancel: function(e, w) { finish(e, w, true) } }

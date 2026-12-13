@@ -1,0 +1,98 @@
+{
+  "miniprogramRoot": "miniprogram/",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "packOptions": {
+    "ignore": [
+      {
+        "value": "images/cat/cat_photo_02.jpg",
+        "type": "file"
+      },
+      {
+        "value": "images/cat/cat_photo_04.jpg",
+        "type": "file"
+      },
+      {
+        "value": "images/cat/cat_photo_06.jpg",
+        "type": "file"
+      },
+      {
+        "value": "images/kitty/bag.png",
+        "type": "file"
+      },
+      {
+        "value": "images/kitty/bell.png",
+        "type": "file"
+      },
+      {
+        "value": "images/kitty/cat.png",
+        "type": "file"
+      },
+      {
+        "value": "images/kitty/coin.png",
+        "type": "file"
+      },
+      {
+        "value": "images/kitty/ginger.png",
+        "type": "file"
+      },
+      {
+        "value": "images/kitty/heart.png",
+        "type": "file"
+      },
+      {
+        "value": "images/kitty/home.png",
+        "type": "file"
+      },
+      {
+        "value": "images/kitty/milk.png",
+        "type": "file"
+      },
+      {
+        "value": "images/kitty/pair.png",
+        "type": "file"
+      },
+      {
+        "value": "images/kitty/paw.png",
+        "type": "file"
+      },
+      {
+        "value": "images/kitty/star.png",
+        "type": "file"
+      }
+    ],
+    "include": []
+  },
+  "setting": {
+    "es6": true,
+    "postcss": true,
+    "minified": true,
+    "enhance": true,
+    "compileHotReLoad": true,
+    "urlCheck": false,
+    "checkSiteMap": false,
+    "ignoreUploadUnusedFiles": true,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "youme-cat-home",
+  "libVersion": "3.5.0",
+  "condition": {},
+  "simulatorPluginLibVersion": {},
+  "editorSetting": {}
+}
